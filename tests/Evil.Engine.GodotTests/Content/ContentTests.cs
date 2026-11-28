@@ -92,8 +92,8 @@ internal static class ContentTests
         Font font = new ContentLibrary(TempFolder()).Font(lato);
         Godot.Node2D node = new Godot.Node2D();
         GodotCanvasTarget target = new GodotCanvasTarget(node);
-        Vector2 plain = target.Measure("Evil Engine orbit demo", 24, null);
-        Vector2 styled = target.Measure("Evil Engine orbit demo", 24, font);
+        Vector2 plain = target.Measure("Evil Engine orbit demo", 24, null, default(TextStyle));
+        Vector2 styled = target.Measure("Evil Engine orbit demo", 24, font, default(TextStyle));
         node.Free();
         Check.True(styled.X > 0f && Math.Abs(styled.X - plain.X) > 1f, $"Lato measures differently from the built-in font: {styled} vs {plain}");
     }

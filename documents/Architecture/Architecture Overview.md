@@ -19,7 +19,7 @@ number.
 | `src/04_Cameras` | `Evil.Engine.Cameras` | `Camera`, `OrbitCamera`, screen rays | inside |
 | `src/05_Lighting` | `Evil.Engine.Lighting` | `Sun`, `Lamp`, `Spotlight`, `Atmosphere` | inside |
 | `src/06_Input` | `Evil.Engine.Input` | `Keyboard`, `Mouse`, `Picker` | inside |
-| `src/07_Screen` | `Evil.Engine.Screen` | `WindowSettings`, `Display`, frame capture, `Canvas` overlay with text | inside |
+| `src/07_Screen` | `Evil.Engine.Screen` | `WindowSettings`, `Display`, `Graphics`, frame capture, `Canvas` overlay with pictures, frames and styled text | inside |
 | `src/08_Motion` | `Evil.Engine.Motion` | `MotionPlayer`, `Tween` (queued per object) | no Godot types used |
 | `src/09_Audio` | `Evil.Engine.Audio` | `AudioMixer`, `Sound`, volume groups, recording | inside |
 | `src/10_Characters` | `Evil.Engine.Characters` | `CharacterModel` (a rigged character from Blender with its clothing, colours and clips) | inside |
@@ -35,6 +35,7 @@ flowchart BT
   math[01 Mathematics] --> world[03 World]
   platform --> world
   platform --> screen[07 Screen]
+  world --> screen
   math --> screen
   world --> cameras[04 Cameras]
   cameras --> lighting[05 Lighting]
@@ -62,12 +63,12 @@ the folders do not change the namespace, so `using Evil.Engine.World;` still rea
 | Library | Folders |
 |---|---|
 | Core, Platform, Cameras, Audio | none: four or five files each |
-| Mathematics | `2D/` (rects, Transform2D, the transform stack, polygons, triangulation by an `EarClipper` that owns the polygon it cuts), `3D/` (Pose, Rotations, Bounds3, Ray3 with its `Interval` slabs, Orbit); `Angle`, `Smoothing` and the `Finite` validators at the root, used by both |
+| Mathematics | `2D/` (rects, Transform2D, the transform stack, polygons, triangulation by an `EarClipper` that owns the polygon it cuts, the `SoftEdge` band that smooths a filled shape), `3D/` (Pose, Rotations, Bounds3, Ray3 with its `Interval` slabs, Orbit); `Angle`, `Smoothing` and the `Finite` validators at the root, used by both |
 | World | `Objects/` (WorldObject, MeshObject, ShapeObject), `Shapes/` (the seven shapes and `RoundShape` under Cylinder and Cone), `Materials/` (Material, Texture), `Models/` (Model, ModelPart) |
 | Characters | `Descriptions/` (the records a package's `character.json` is read into, and the reader), `Look/` (the surface shader, a surface's material, its paint layers, the look of one character), `Rig/` (a loaded model file, binding a piece to the rig), `Skin/` (hiding covered patches, shapes set by clothing), `Clothing/` (what is worn, one piece per slot), `Clips/` (clips and the faces they show), `Files/` (how the library asks for a model file or a picture); `CharacterModel` at the root |
 | Lighting | `Lights/` (Light, Sun, Lamp, Spotlight), `Atmosphere/` (Atmosphere, the four backgrounds, Fog, ToneMapping) |
 | Input | `Keyboard/` (Key, Keyboard, the Godot key table derived from the names), `Mouse/` (Mouse, MouseButton), `Picking/` (Picker, Hit); at the root `ButtonStates` (what is down, pressed, released; used by both devices) and `InputFeed` |
-| Screen | `Window/` (WindowSettings, WindowSetup, Display), `Canvas/` (Canvas, Font, TextAlign, the canvas targets), `Overlay/` (the overlay node and painter), `Capture/` (FrameCapture) |
+| Screen | `Window/` (WindowSettings, WindowSetup, Display), `Graphics/` (the smoothing settings), `Canvas/` (Canvas and the canvas targets), `Text/` (Font, TextAlign, TextStyle, the styled fonts made from them), `Pictures/` (FrameBorders, FrameFill, and FrameCut, which cuts a frame into the parts of its picture), `Overlay/` (the overlay node and painter), `Capture/` (FrameCapture) |
 | Motion | `Tweens/` (Tween, ValueTween and one file per object tween); at the root `MotionPlayer`, which routes calls to a `TweenQueue` per object and the `LooseTweens` of `Value()`, both a `TweenGroup` |
 | Engine | `Hosting/` (builder, host, context, GameMain, options), `Content/` (ContentLibrary, ContentLocation, the `ContentLoader` base; `Loaders/` one per kind: textures, fonts, sounds, scenes, models; `SoundFormats/` wav and ogg), `Scenes/` (Scene, SceneStack, scene changes) |
 

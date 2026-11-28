@@ -8,6 +8,16 @@ internal sealed class RecordingTarget : ICanvasTarget
 
     public List<DrawnText> Texts { get; } = new List<DrawnText>();
 
+    public List<DrawnShape> Shapes { get; } = new List<DrawnShape>();
+
+    public List<DrawnPicture> Pictures { get; } = new List<DrawnPicture>();
+
+    public List<DrawnFrame> Frames { get; } = new List<DrawnFrame>();
+
+    public List<Color> Colors { get; } = new List<Color>();
+
+    public float PixelScale { get; set; } = 1f;
+
     public DrawnText OnlyText
     {
         get
@@ -28,25 +38,57 @@ internal sealed class RecordingTarget : ICanvasTarget
 
     public void SetTransform(Matrix3x2 matrix) => _steps.Add($"transform {matrix.M31:0},{matrix.M32:0}");
 
-    public void Rect(RectF rect, Color color, bool filled, float thickness) => _steps.Add("rect");
+    public void Rect(RectF rect, Color color, bool filled, float thickness) => Record("rect", color);
 
-    public void Line(Vector2 from, Vector2 to, Color color, float thickness) => _steps.Add("line");
+    public void Line(Vector2 from, Vector2 to, Color color, float thickness) => Record("line", color);
 
-    public void Circle(Vector2 center, float radius, Color color) => _steps.Add("circle");
+    public void Lines(IReadOnlyList<Vector2> points, Color color, float thickness) => Record($"lines {points.Count}", color);
 
-    public void Polygon(ReadOnlySpan<Vector2> points, Color color) => _steps.Add("polygon");
+    public void Dashes(Vector2 from, Vector2 to, Color color, float thickness, float dash) => Record($"dashes {dash:0}", color);
 
-    public void Text(string text, Vector2 baseline, int size, Color color, TextAlign align, float width, Font? font)
+    public void Circle(Vector2 center, float radius, Color color) => Record("circle", color);
+
+    public void Polygon(ReadOnlySpan<Vector2> points, Color color) => Record("polygon", color);
+
+    public void SoftShape(SoftEdge shape, Color color)
     {
-        _steps.Add("text");
-        Texts.Add(new DrawnText(baseline, size, width, align, font));
+        Record($"soft {shape.Count}", color);
+        Shapes.Add(new DrawnShape(shape, color));
     }
 
-    public void Paragraph(string text, Vector2 baseline, int size, Color color, float width, Font? font) => _steps.Add("paragraph");
+    public void Texture(Texture texture, RectF source, RectF target, Color tint)
+    {
+        Record("texture", tint);
+        Pictures.Add(new DrawnPicture(texture, source, target, tint));
+    }
 
-    public Vector2 Measure(string text, int size, Font? font) => new Vector2(60f, 20f);
+    public void Frame(Texture texture, FrameBorders borders, RectF target, FrameFill edges, FrameFill middle, Color tint)
+    {
+        Record("frame", tint);
+        Frames.Add(new DrawnFrame(texture, borders, target, edges, middle, tint));
+    }
 
-    public Vector2 MeasureParagraph(string text, int size, float width, Font? font) => new Vector2(width, 60f);
+    public void Text(string text, Vector2 baseline, int size, Color color, TextAlign align, float width, TextLook look)
+    {
+        Record("text", color);
+        Texts.Add(new DrawnText(baseline, size, width, align, color, look));
+    }
+
+    public void Paragraph(string text, Vector2 baseline, int size, Color color, float width, TextLook look)
+    {
+        Record("paragraph", color);
+        Texts.Add(new DrawnText(baseline, size, width, TextAlign.Left, color, look));
+    }
+
+    public Vector2 Measure(string text, int size, Font? font, TextStyle style) => new Vector2(text.Length * 10f + Math.Max(0, text.Length - 1) * style.Spacing, 20f);
+
+    public Vector2 MeasureParagraph(string text, int size, float width, Font? font, TextStyle style) => new Vector2(width, 60f);
 
     public float Ascent(int size, Font? font) => 15f;
+
+    private void Record(string step, Color color)
+    {
+        _steps.Add(step);
+        Colors.Add(color);
+    }
 }

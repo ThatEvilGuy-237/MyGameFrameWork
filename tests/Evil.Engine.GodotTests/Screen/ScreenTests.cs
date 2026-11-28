@@ -53,7 +53,7 @@ internal static class ScreenTests
         canvas.ResetTransform();
         Check.True(canvas.Font is null, "reset between scenes");
         canvas.DrawText("plain", new Vector2(0f, 0f), 16f, Color.White);
-        Check.True(ReferenceEquals(font, target.Texts[0].Font) && target.Texts[1].Font is null, "the font reaches the drawing");
+        Check.True(ReferenceEquals(font, target.Texts[0].Look.Font) && target.Texts[1].Look.Font is null, "the font reaches the drawing");
         canvas.Font = font;
         canvas.End();
         canvas.Begin(new Vector2(800f, 600f));
@@ -67,7 +67,7 @@ internal static class ScreenTests
         Canvas canvas = new Canvas(target);
         void DrawOutsideDraw() => canvas.FillRect(new RectF(0f, 0f, 1f, 1f), Color.Red);
         Check.Throws<InvalidOperationException>(DrawOutsideDraw, "move the drawing into your scene's Draw override");
-        Check.Near(new Vector2(60f, 20f), canvas.MeasureText("anything", 18f), "measuring works any time");
+        Check.Near(new Vector2(80f, 20f), canvas.MeasureText("anything", 18f), "measuring works any time");
         canvas.Begin(new Vector2(800f, 600f));
         canvas.Push();
         Check.Throws<InvalidOperationException>(canvas.End, "1 Push() without a matching Pop()");
@@ -112,13 +112,13 @@ internal static class ScreenTests
     {
         Godot.Node2D node = new Godot.Node2D();
         GodotCanvasTarget target = new GodotCanvasTarget(node);
-        Vector2 hello = target.Measure("Hello", 16, null);
-        Vector2 longer = target.Measure("Hello, turn-based world", 16, null);
+        Vector2 hello = target.Measure("Hello", 16, null, default(TextStyle));
+        Vector2 longer = target.Measure("Hello, turn-based world", 16, null, default(TextStyle));
         Check.True(hello.X > 0f && hello.Y > 0f, $"has a size, got {hello}");
         Check.True(longer.X > hello.X, "longer text is wider");
-        Check.True(target.Measure("Hello", 32, null).Y > hello.Y, "bigger text is taller");
+        Check.True(target.Measure("Hello", 32, null, default(TextStyle)).Y > hello.Y, "bigger text is taller");
         Check.True(target.Ascent(16, null) > 0f, "ascent");
-        Vector2 wrapped = target.MeasureParagraph("one two three four five six seven eight nine ten", 16, 80f, null);
+        Vector2 wrapped = target.MeasureParagraph("one two three four five six seven eight nine ten", 16, 80f, null, default(TextStyle));
         Check.True(wrapped.Y > hello.Y * 1.5f, $"a narrow paragraph wraps onto several lines, got {wrapped}");
         node.Free();
     }

@@ -21,7 +21,7 @@ Tests that need the scene tree open a **stage**: a fresh `WorldObject` inside th
 ends. `stage.AddCamera(position)` adds a current camera looking at the origin and `Stage.ScreenMiddle` is the pixel
 under it, so no test builds its own camera. The Godot suite sits in folders by library (`WorldObjects`, `Cameras`,
 `Lighting`, `Input`, `Screen`, `Motion`, `Audio`, `Content`, `Hosting`, `Scenes`, `Maths`), and each helper is its
-own type: `RecordingTarget` (a canvas target that records what was drawn as `DrawnText`), `MapAndBattle` (two
+own type: `RecordingTarget` (a canvas target that records what was drawn as `DrawnText`, `DrawnShape`, `DrawnPicture`, `DrawnFrame` and the colours), `TestPicture` (a small picture made in memory, freed after the test), `MapAndBattle` (two
 scenes on a stack with their hooks logged), `EmptyScene`, `ProbeScene`, `SkyScene`.
 
 A test that expects a call to fail names it: `void ZoomToNothing() => orbit.Zoom(0f);` then
@@ -102,6 +102,7 @@ our own properties was wrong (a 3-point star with fat arms is convex).
 | Godot suite | a test fails, or Godot reports a leaked object at exit |
 | import | Godot cannot import the demo's content |
 | frame 90 | no frame is captured, or the demo leaks at exit |
+| the overlay's art | the art scene (`OrbitDemo --art`) reports an error or leaks, no frame is captured, or a smooth shape has fewer than two blended pixels where its edge crosses a row (`scripts/edge-check.py`) |
 | driven run | a step of `scripts/drive-orbit.sh` is not seen in the demo's log, the recorded game audio is silent (`scripts/audio-level.py`), or the demo leaks |
 
 The steps print what they measured: test counts, the audio level, and where the screenshots went. Open the screenshot: a green run with a

@@ -59,6 +59,21 @@ rm -f "$demo_log"
 test -s "$shots/orbit.png" || { echo "no frame was captured" >&2; exit 1; }
 echo "saved $shots/orbit.png"
 
+echo "== the overlay's pictures, frames, edges and text (OrbitDemo --art), frame 10"
+rm -f "$shots/overlay-art.png"
+art_log="$(mktemp)"
+bash scripts/godot.sh samples/OrbitDemo -- --art --capture "$shots/overlay-art.png" --frame 10 > "$art_log"
+if grep -qE "leaked at exit|still in use at exit|ERROR" "$art_log" || ! grep -q "first scene ArtScene" "$art_log"; then
+  cat "$art_log" >&2
+  rm -f "$art_log"
+  echo "the art scene did not start, reported an error or left Godot objects behind" >&2
+  exit 1
+fi
+rm -f "$art_log"
+test -s "$shots/overlay-art.png" || { echo "no art frame was captured" >&2; exit 1; }
+convert "$shots/overlay-art.png" -depth 8 ppm:- | python3 -I scripts/edge-check.py
+echo "saved $shots/overlay-art.png"
+
 if command -v xdotool >/dev/null && command -v xvfb-run >/dev/null; then
   echo "== OrbitDemo driven with real keys and mouse"
   drive_log="$(mktemp)"
