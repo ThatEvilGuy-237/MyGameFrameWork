@@ -72,4 +72,27 @@ internal static class ShapeTests
         Check.Equal(EdgeSmoothing.Off, new GraphicsSettings().OverlayEdges, "off unless a game asks");
         view.Free();
     }
+
+    [Test]
+    public static void AStretchedGroupKeepsTheEdgeOneScreenPixelEachWay()
+    {
+        RecordingTarget target = new RecordingTarget();
+        Canvas canvas = target.OpenCanvas();
+        using (canvas.Group())
+        {
+            canvas.Scale(6f, 1f);
+            canvas.FillCircle(Vector2.Zero, 10f, Color.White);
+        }
+
+        SoftEdge edge = target.Shapes[0].Edge;
+        Check.Equal(SoftEdge.SidesFor(60f), edge.Count, "as many sides as a circle 60 pixels wide, its long axis");
+        float thinnest = edge.Width;
+        foreach (float width in edge.Widths)
+        {
+            thinnest = MathF.Min(thinnest, width);
+        }
+
+        Check.Near(1f, edge.Width, "one unit down is one screen pixel at the top and bottom", 0.01f);
+        Check.Near(1f / 6f, thinnest, "a sixth of a unit across is one screen pixel at the ends", 0.01f);
+    }
 }

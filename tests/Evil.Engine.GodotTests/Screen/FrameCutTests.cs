@@ -59,4 +59,13 @@ internal static class FrameCutTests
 
         return top;
     }
+
+    [Test]
+    public static void ATinyRepeatedPartIsRefused()
+    {
+        void OnePixelMiddle() => _ = new FrameCut(48f, 48f, new FrameBorders(23.5f), new RectF(0f, 0f, 2000f, 2000f), FrameFill.Stretch, FrameFill.Repeat);
+        Check.Throws<InvalidOperationException>(OnePixelMiddle, "Canvas.DrawFrame: this frame needs");
+        FrameCut fine = new FrameCut(48f, 48f, new FrameBorders(16f), new RectF(0f, 0f, 1920f, 1080f), FrameFill.Repeat, FrameFill.Repeat);
+        Check.True(fine.Pieces.Count <= FrameCut.MostPieces, $"a full-screen frame of 16 px parts fits, {fine.Pieces.Count} pieces");
+    }
 }

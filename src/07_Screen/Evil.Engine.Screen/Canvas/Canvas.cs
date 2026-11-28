@@ -7,6 +7,8 @@ namespace Evil.Engine.Screen;
 
 public sealed class Canvas : IGroupStack
 {
+    private const int MostDashes = 4096;
+
     private readonly ICanvasTarget _target;
     private readonly TransformStack _transforms = new TransformStack();
     private readonly Stack<float> _savedOpacity = new Stack<float>();
@@ -100,6 +102,12 @@ public sealed class Canvas : IGroupStack
             throw new ArgumentOutOfRangeException(nameof(dash), dash, "Canvas.DrawDashedLine's dash is the length of one dash in pixels, above 0; the gaps are as long.");
         }
 
+        float dashes = Vector2.Distance(from, to) / dash;
+        if (dashes > MostDashes)
+        {
+            throw new ArgumentOutOfRangeException(nameof(dash), dash, $"Canvas.DrawDashedLine: dashes of {dash} over {Vector2.Distance(from, to)} pixels make {MathF.Ceiling(dashes)} dashes and gaps; one call draws at most {MostDashes}. Use longer dashes.");
+        }
+
         if (thickness > 0f)
         {
             Ready().Dashes(from, to, Faded(color), thickness, dash);
@@ -116,8 +124,8 @@ public sealed class Canvas : IGroupStack
         ICanvasTarget target = Ready();
         if (SmoothEdges)
         {
-            float pixels = ScreenScale();
-            target.SoftShape(SoftEdge.Circle(center, radius, SoftEdge.SidesFor(radius * pixels), 1f / pixels), Faded(color));
+            Matrix3x2 toScreen = ToScreen();
+            target.SoftShape(SoftEdge.Circle(center, radius, SoftEdge.SidesFor(radius * SoftEdge.LongestStretch(toScreen)), toScreen), Faded(color));
         }
         else
         {
@@ -130,7 +138,7 @@ public sealed class Canvas : IGroupStack
         ICanvasTarget target = Ready();
         if (SmoothEdges)
         {
-            target.SoftShape(SoftEdge.Triangle(a, b, c, 1f / ScreenScale()), Faded(color));
+            target.SoftShape(SoftEdge.Triangle(a, b, c, ToScreen()), Faded(color));
         }
         else
         {
@@ -149,7 +157,7 @@ public sealed class Canvas : IGroupStack
         ICanvasTarget target = Ready();
         if (SmoothEdges)
         {
-            target.SoftShape(new SoftEdge(polygon.Corners, polygon.Triangles, 1f / ScreenScale()), Faded(color));
+            target.SoftShape(new SoftEdge(polygon.Corners, polygon.Triangles, ToScreen()), Faded(color));
         }
         else
         {
@@ -217,8 +225,11 @@ public sealed class Canvas : IGroupStack
 
     public bool TextFits(string text, RectF box, float size, TextStyle style = default, Font? font = null)
     {
-        Vector2 needed = _target.Measure(text, Pixels(size), font ?? Font, style.Checked("Canvas.TextFits"));
-        return needed.X <= box.Width + 0.01f && needed.Y <= box.Height + 0.01f;
+        TextStyle used = style.Checked("Canvas.TextFits");
+        int pixels = Pixels(size);
+        float outline = 2f * used.Outline;
+        float width = _target.Measure(text, pixels, font ?? Font, used).X + outline;
+        return width <= box.Width + 0.01f && pixels + outline <= box.Height + 0.01f;
     }
 
     internal void Begin(Vector2 size)
@@ -267,7 +278,7 @@ public sealed class Canvas : IGroupStack
 
     private float GroupScale() => MathF.Max(MathF.Sqrt(MathF.Abs(_transforms.Current.GetDeterminant())), 1e-6f);
 
-    private float ScreenScale() => GroupScale() * _pixelScale;
+    private Matrix3x2 ToScreen() => _transforms.Current * Matrix3x2.CreateScale(_pixelScale);
 
     private Color Faded(Color color) => Opacity == 1f ? color : color.WithAlpha(color.A * Opacity);
 

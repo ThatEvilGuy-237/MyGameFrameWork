@@ -1,12 +1,29 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.8 (November 2026)
+
+A fix for 0.4.7's smooth edges. A game built for 0.4.7 builds unchanged.
+
+**Changed behaviour**
+
+| What | Before (0.4.7) | Now |
+|---|---|---|
+| `FillCircle`, `FillTriangle`, `FillPolygon` with smooth edges | faded to half on the outline, so parts of one colour that meet showed a thin line between them | solid up to the outline, with a band one screen pixel outside it: parts that meet join without a line; each shape reaches half a pixel further than in 0.4.7 |
+| the same in a group that scales one way more than the other | a band wider one way than the other (2.45 px and 0.41 px under `Scale(6f, 1f)`), too few sides on a long oval | one screen pixel on every side; a circle's sides follow its longest axis |
+| `DrawFrame` with `Repeat` or `RepeatWhole` | any number of parts (a 1 px middle over 2000x2000 took a second) | more than 16,384 parts throws, naming the count |
+| `DrawDashedLine` | any number of dashes | more than 4,096 dashes and gaps throws |
+| `TextFits` | the font's whole line height had to fit, the outline was not counted | the width with the outline on both sides, and a box at least `size` plus twice the outline tall |
+
+A shape of one colour laid edge on edge over a shape of another colour still shows up to a quarter of the lower
+colour along that one line; [[Screen]] ("Smooth edges") says how to draw such icons.
 
 ## 0.4.7 (November 2026)
 
@@ -33,7 +50,8 @@ Art on the overlay. Every call of 0.4.6 is still there and does what it did; a g
 | pictures on the overlay shown smaller | (no pictures) | drawn through their mipmaps |
 
 The shapes cover the same area as before; their edge is now half a pixel in and half a pixel out instead of a
-step. `canvas.SmoothEdges = false` gives the old edge back.
+step. `canvas.SmoothEdges = false` gives the old edge back. (0.4.8 moves the band outside the outline: parts that
+met showed a line.)
 
 ## 0.4.6 (November 2026)
 

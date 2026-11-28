@@ -53,7 +53,7 @@ internal static class TextStyleTests
         Check.True(canvas.TextFits("Albright", new RectF(0f, 0f, 100f, 30f), 18f), "80 wide in 100");
         Check.True(!canvas.TextFits("Albright", new RectF(0f, 0f, 60f, 30f), 18f), "80 wide in 60 is cut");
         Check.True(!canvas.TextFits("Albright", new RectF(0f, 0f, 100f, 30f), 18f, new TextStyle(Spacing: 3)), "spaced out to 101 it is cut");
-        Check.True(!canvas.TextFits("Albright", new RectF(0f, 0f, 100f, 10f), 18f), "20 tall in 10");
+        Check.True(!canvas.TextFits("Albright", new RectF(0f, 0f, 100f, 10f), 18f), "18 px letters in 10");
         Check.Near(new Vector2(101f, 20f), canvas.MeasureText("Albright", 18f, new TextStyle(Spacing: 3)), "measured with its spacing");
     }
 
@@ -72,5 +72,16 @@ internal static class TextStyleTests
         target.Close();
         Check.Equal(0, target.StyledFontCount, "freed when the overlay closes");
         node.Free();
+    }
+
+    [Test]
+    public static void TextFitsCountsTheOutlineAndNotTheLineGap()
+    {
+        Canvas canvas = new RecordingTarget().OpenCanvas();
+        TextStyle outlined = new TextStyle(Outline: 2f);
+        Check.True(canvas.TextFits("Albright", new RectF(0f, 0f, 84f, 22f), 18f, outlined), "80 wide and 18 tall, 2 px of outline each side");
+        Check.True(!canvas.TextFits("Albright", new RectF(0f, 0f, 82f, 30f), 18f, outlined), "the outline does not fit 82 wide");
+        Check.True(!canvas.TextFits("Albright", new RectF(0f, 0f, 100f, 20f), 18f, outlined), "nor 20 tall");
+        Check.True(canvas.TextFits("Albright", new RectF(0f, 0f, 100f, 18f), 18f), "a box as tall as the letters' size is enough");
     }
 }

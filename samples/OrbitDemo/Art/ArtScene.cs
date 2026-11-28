@@ -14,7 +14,7 @@ internal sealed class ArtScene : Scene
     {
         canvas.FillRect(canvas.Bounds, Color.FromHex("#12191B"));
         canvas.Font = _kit.Lato;
-        canvas.DrawText("Evil Engine 0.4.7: pictures, frames, smooth edges and styled text", new Vector2(24f, 14f), 26f, Color.White, new TextStyle(Spacing: 1, Outline: 2f));
+        canvas.DrawText("Evil Engine 0.4.8: pictures, frames, smooth edges and styled text", new Vector2(24f, 14f), 26f, Color.White, new TextStyle(Spacing: 1, Outline: 2f));
         canvas.Font = null;
         foreach (ArtPanel panel in _panels)
         {

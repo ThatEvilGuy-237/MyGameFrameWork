@@ -102,7 +102,7 @@ our own properties was wrong (a 3-point star with fat arms is convex).
 | Godot suite | a test fails, or Godot reports a leaked object at exit |
 | import | Godot cannot import the demo's content |
 | frame 90 | no frame is captured, or the demo leaks at exit |
-| the overlay's art | the art scene (`OrbitDemo --art`) reports an error or leaks, no frame is captured, or a smooth shape has fewer than two blended pixels where its edge crosses a row (`scripts/edge-check.py`) |
+| the overlay's art | the art scene (`OrbitDemo --art`) reports an error or leaks, no frame is captured, a smooth shape has fewer than two blended pixels where its edge crosses a row, or a line shows where parts of one colour meet (`scripts/edge-check.py`) |
 | driven run | a step of `scripts/drive-orbit.sh` is not seen in the demo's log, the recorded game audio is silent (`scripts/audio-level.py`), or the demo leaks |
 
 The steps print what they measured: test counts, the audio level, and where the screenshots went. Open the screenshot: a green run with a

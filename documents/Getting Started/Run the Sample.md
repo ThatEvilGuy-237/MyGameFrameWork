@@ -54,7 +54,7 @@ parts, `Update` runs them in order, `Draw` paints the overlay.
 | Godot tests | every wrapper against real Godot nodes, headless; no Godot leaks at exit |
 | import | Godot imports the demo's models, textures, fonts and sounds |
 | frame 90 | the demo renders under xvfb, `documents/screenshots/orbit.png` is saved, no leaks |
-| the overlay's art | `--art` renders the art scene, `documents/screenshots/overlay-art.png` is saved, no errors or leaks; `scripts/edge-check.py` counts blended pixels where three hard (0.4.6) and three smooth (0.4.7) shapes cross a row, and fails if a smooth one has fewer than two |
+| the overlay's art | `--art` renders the art scene, `documents/screenshots/overlay-art.png` is saved, no errors or leaks; `scripts/edge-check.py` counts blended pixels where three hard (0.4.6) and three smooth (0.4.8) shapes cross a row, and fails if a smooth one has fewer than two; it also fails on any off-colour pixel where parts of one colour meet (two halves on an upright line, two triangles on a slant), hard or smooth |
 | driven run | real X11 keys and mouse: pause, find a pawn, select it, zoom, resize to 1024x640, Move, Attack, mute; every step logged; the recorded game audio is not silent; no leaks |
 
 Open the three screenshots after a green run. A green run with a wrong picture is not done.

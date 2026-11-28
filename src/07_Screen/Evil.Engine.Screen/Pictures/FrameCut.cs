@@ -4,6 +4,8 @@ namespace Evil.Engine.Screen;
 
 internal sealed class FrameCut
 {
+    internal const int MostPieces = 16384;
+
     public FrameCut(float pictureWidth, float pictureHeight, FrameBorders borders, RectF target, FrameFill edges, FrameFill middle)
     {
         FrameAxis across = new FrameAxis(pictureWidth, borders.Left, borders.Right, target.X, target.Width);
@@ -21,8 +23,17 @@ internal sealed class FrameCut
 
     public List<FramePiece> Pieces { get; } = new List<FramePiece>();
 
+    internal static InvalidOperationException TooMany(long pieces) =>
+        new InvalidOperationException($"Canvas.DrawFrame: this frame needs {pieces} pieces and one call draws at most {MostPieces}; a repeated part is too small for the size asked. Repeat a larger part of the picture, or use FrameFill.Stretch.");
+
     private void AddCell(List<FrameSpan> columns, List<FrameSpan> rows)
     {
+        long needed = Pieces.Count + (long)columns.Count * rows.Count;
+        if (needed > MostPieces)
+        {
+            throw TooMany(needed);
+        }
+
         foreach (FrameSpan row in rows)
         {
             foreach (FrameSpan column in columns)

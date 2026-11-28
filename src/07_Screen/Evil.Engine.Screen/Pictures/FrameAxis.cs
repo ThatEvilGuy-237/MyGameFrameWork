@@ -38,7 +38,13 @@ internal sealed class FrameAxis
     {
         float source = _source[part + 1] - _source[part];
         float target = _target[part + 1] - _target[part];
-        int count = whole ? Math.Max(1, (int)MathF.Round(target / source, MidpointRounding.AwayFromZero)) : (int)MathF.Ceiling(target / source - 1e-4f);
+        float copies = whole ? MathF.Max(1f, MathF.Round(target / source, MidpointRounding.AwayFromZero)) : MathF.Ceiling(target / source - 1e-4f);
+        if (copies > FrameCut.MostPieces)
+        {
+            throw FrameCut.TooMany((long)copies);
+        }
+
+        int count = (int)copies;
         float tile = whole ? target / count : source;
         for (int i = 0; i < count; i++)
         {

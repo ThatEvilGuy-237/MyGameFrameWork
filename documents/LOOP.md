@@ -393,3 +393,15 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   `OrbitDemo --art` draws all of it in every check, and `scripts/edge-check.py` counts the blended pixels on the
   smooth shapes. Left out: clipping, blend modes, shaders, gradients, and a true group opacity (each needs a second
   canvas). 98 pure and 153 Godot tests. ![[overlay-art.png]]
+- 2026-11-28 R33: **Parts that meet without a line (0.4.8).** The review of 0.4.7 found that every smooth shape faded
+  to half on its own outline, so two parts of one colour that meet (two triangles making a square, the turn-based
+  game's sword blade, guard and grip) left a thin line of the background between them. Each shape is now solid up
+  to its outline and its band lies one screen pixel outside it. The band is worked out per side on the screen, so
+  it is one pixel on every side in a group that scales one way more than the other (an oval from `Scale(6f, 1f)`
+  had a band 2.45 px across and 0.41 px down), and a circle counts its sides by its longest axis. A frame that would
+  need more than 16,384 parts and a dashed line of more than 4,096 dashes now throw instead of freezing the game
+  for a second. `TextFits` counts the outline and no longer asks for the font's line gap. The art scene has a
+  fourth pair (a shield in two halves, one half in two triangles) and `edge-check.py` fails on any off-colour pixel
+  where the parts meet; run on the 0.4.7 band it fails, on the new one it passes. Not fixable this way: a shape of
+  another colour laid edge on edge over a shape still lets up to a quarter of the lower colour show along that
+  line (documented in [[Screen]] with the remedy). 100 pure and 157 Godot tests. ![[overlay-art.png]]

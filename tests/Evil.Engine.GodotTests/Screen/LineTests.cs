@@ -24,4 +24,15 @@ internal static class LineTests
         void NoDash() => canvas.DrawDashedLine(new Vector2(0f, 0f), new Vector2(100f, 0f), Color.White, 2f, 0f);
         Check.Throws<ArgumentOutOfRangeException>(NoDash, "the length of one dash in pixels, above 0");
     }
+
+    [Test]
+    public static void TooManyDashesAreRefused()
+    {
+        RecordingTarget target = new RecordingTarget();
+        Canvas canvas = target.OpenCanvas();
+        canvas.DrawDashedLine(new Vector2(0f, 0f), new Vector2(2000f, 0f), Color.White, 1f, 0.6f);
+        Check.Equal("transform 0,0 | dashes 1", target.Script, "3334 dashes and gaps of 0.6 px still draw");
+        void Dust() => canvas.DrawDashedLine(new Vector2(0f, 0f), new Vector2(2000f, 0f), Color.White, 1f, 0.001f);
+        Check.Throws<ArgumentOutOfRangeException>(Dust, "Canvas.DrawDashedLine: dashes of 0.001 over 2000 pixels make 2000000 dashes and gaps");
+    }
 }

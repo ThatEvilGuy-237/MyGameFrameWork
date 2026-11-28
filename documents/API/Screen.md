@@ -42,7 +42,7 @@ scene starts from a clean transform.
 | `FillRect(rect, color)`, `DrawRect(rect, color, thickness)` | filled and outlined rectangles |
 | `DrawLine(from, to, color, thickness)` | a line |
 | `DrawLine(points, color, thickness)` | one line through many points, with joins (`points` is any list or array) |
-| `DrawDashedLine(from, to, color, thickness, dash)` | a dashed line: dashes `dash` pixels long (4 unless given), gaps as long |
+| `DrawDashedLine(from, to, color, thickness, dash)` | a dashed line: dashes `dash` pixels long (4 unless given), gaps as long; at most 4096 dashes and gaps per call, more throws |
 | `FillCircle(center, radius, color)` | a circle with a smooth edge |
 | `FillTriangle(a, b, c, color)`, `FillPolygon(polygon, color)` | triangles and any simple polygon, with smooth edges |
 | `DrawTexture(texture, target, tint, opacity)` | a whole picture into a rectangle |
@@ -53,7 +53,7 @@ scene starts from a clean transform.
 | `DrawParagraph(text, box, size, color)` | text that wraps inside the box width (dialogue, choices) |
 | the three text calls with a `TextStyle` last | the same, spaced, outlined, bold or slanted: see "Text style" |
 | `MeasureText(text, size)`, `MeasureText(text, size, style)`, `MeasureParagraph(text, size, width)` | sizes in pixels; usable at any time |
-| `TextFits(text, box, size, style)` | whether `DrawText(text, box, ...)` shows all of it |
+| `TextFits(text, box, size, style)` | whether the line, with its outline, is no wider than the box and the box is at least `size` tall |
 
 Sizes are in pixels and coordinates are screen pixels with `(0, 0)` at the top-left, the same as
 `Game.ScreenSize` and `Game.Mouse.Position`. Drawing outside `Draw` throws. A forgotten `Pop()` stops the game
@@ -81,6 +81,14 @@ A picture drawn smaller than it was made stays clean when it has mipmaps, its ow
 always draws with them. Godot makes them when it imports the picture with `mipmaps/generate=true` (see [[Content]]);
 a picture read straight from a file has none and flickers when shrunk a lot.
 
+> [!warning] A sheet of icons with mipmaps
+> The smaller copies blend neighbouring pixels, so on a mipmapped sheet the cells bleed into each other when a cell
+> is drawn at a size that is not a half, a quarter, an eighth of its own (the review of 0.4.7 measured four solid
+> 32 px cells drawn at 11 px: the green cell's edge came out 18,237,0). Leave a gap of clear or repeated edge pixels between the cells,
+> at least as wide as the number of times the sheet is halved (8 px for a sheet shown down to an eighth), or import
+> a sheet whose cells are always shown at their own size without mipmaps. Pictures on the overlay are always
+> filtered smoothly; there is no crisp, pixel-art filter yet.
+
 ## Frames
 
 A frame is one picture cut in nine: four corners, four edges and a middle. `DrawFrame` draws it into any rectangle;
@@ -107,12 +115,30 @@ each part on its own, so repeats meet without a line (Godot's own nine-patch wra
 and with mipmaps that left a line at every repeat). Make the edge parts of the picture plain along their length if
 they will be stretched.
 
+One call draws at most 16,384 parts. A frame that needs more (the review of 0.4.7 measured 1.1 seconds for one call
+repeating a 1 pixel middle over 2000x2000) throws and says how many it needed: repeat a larger part of the picture, or stretch it. A full
+1920x1080 frame of 16 px parts needs about 8,200.
+
 ## Smooth edges
 
-Filled circles, triangles and polygons have a smooth edge: a band one screen pixel wide, half inside the shape and
-half outside, fades from the colour to clear. It stays one pixel wide inside a scaled group (an icon drawn at unit
-size and scaled by 40) and in a window that scales ([[Screen#A game laid out for one size]]). Up to 0.4.6 they were
-stair-stepped. Rectangles and lines are as before (lines were already smooth).
+Filled circles, triangles and polygons have a smooth edge: the shape is filled up to its outline, and a band one
+screen pixel wide just outside it fades from the colour to clear. The band is one screen pixel on every side inside
+a group that scales (an icon drawn at unit size and scaled by 40), also when it scales one way more than the other
+(an oval made from a circle with `Scale(6f, 1f)`), and in a window that scales up
+([[Screen#A game laid out for one size]]). A circle gets its number of sides from its longest axis on the screen. Up
+to 0.4.6 the shapes were stair-stepped. Rectangles and lines are as before (lines were already smooth).
+
+Parts of one colour that meet, like a sword's blade, guard and grip, or a shape cut into triangles, join without a
+line: each part is solid up to its outline, and the band of one falls on the other (0.4.7 faded each shape half a
+pixel inside its outline, which left a thin line where two parts met; fixed in 0.4.8).
+
+> [!warning] A shape laid exactly on another shape's edge
+> When a shape of one colour is laid on top of a shape of another colour so that their outlines run along the same
+> line (a cream shield face with a red half drawn over its right side, edge on edge), the lower shape's band shows
+> through the upper one's along that line: up to a quarter of the lower colour, one pixel wide. Each shape is
+> smoothed on its own, so the engine cannot know the two edges are one. Draw only what shows (the cream left half,
+> not a cream face and a red half on it), or draw those parts with `SmoothEdges = false`. Shapes whose edges only
+> touch, or that are of the same colour, do not have this.
 
 `canvas.SmoothEdges = false` draws the shapes after it the old way, hard-edged, for a pixel-art look; it starts
 `true` again for every scene and every frame.
@@ -120,7 +146,7 @@ stair-stepped. Rectangles and lines are as before (lines were already smooth).
 ![[overlay-art.png]]
 
 The engine's own picture of all of it (`OrbitDemo --art`, made by every `scripts/check.sh`): pictures, a frame at
-three sizes and repeated, the same shapes hard (0.4.6) and smooth (0.4.7), a dashed line and a line through 24
+three sizes and repeated, the same shapes hard (0.4.6) and smooth (0.4.8, with parts that meet), a dashed line and a line through 24
 points, styled text, a card faded three ways.
 
 ## Text style
@@ -157,8 +183,11 @@ string shown = canvas.TextFits(name, plate, 18f) ? name : shortName;
 canvas.DrawText(shown, plate, 18f, Color.White, TextAlign.Center);
 ```
 
-`TextFits` measures with `canvas.Font` unless a font is given, and is false when the line is wider or taller than
-the box.
+`TextFits` measures with `canvas.Font` unless a font is given (`MeasureText` uses the built-in font unless given
+one). It is true when the line's width plus its outline on both sides fits the box's width, and the box is at least
+`size` plus twice the outline tall. It does not ask for the font's whole line height (the review of 0.4.7 measured 26 px for
+18 px text in the built-in font), because `DrawText(text, box, ...)` centres the line and shows it whole in a box as tall as the
+letters. A slanted style leans its last letter a little past the measured width at the top.
 
 ## Fading a group
 
