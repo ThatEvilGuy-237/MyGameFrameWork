@@ -37,7 +37,8 @@ parts, `Update` runs them in order, `Draw` paints the overlay.
 | `Hud/` | `ActionBar` (one button per action: layout, hover, drawing) and `Hud` (the panel and the compass) |
 | `Camera/` | `CameraControls`: the orbit camera's drift, Q/E, wheel zoom, right-drag |
 | `Audio/` | `DemoSounds` (loaded once) and `SoundCues`: a sound that plays later, like the hit landing after the hop |
-| `Options/` | the command-line switches the checks use, one class per flag (`--capture`, `--frame`, `--drive`, `--record-audio`, `--art`) |
+| `Options/` | the command-line switches the checks use, one class per flag (`--capture`, `--frame`, `--drive`, `--record-audio`, `--art`, `--shading`) |
+| `Characters/` | `ShadingScene`, started with `--shading <content folder>`: the turn-based game's Postman twice (front, and turned to three-quarter; one without gloves), held on the first moment of its standing clip; for each of `CharacterShading.All` it frames both figures, the face and the bare hand and saves a picture of each next to the `--capture` file, then quits. `scripts/shading-shot.sh <sheet.png> [--card]` runs it, checks the tones and lays the nine pictures out on one sheet; `--card` draws on the graphics card with Forward+ (take it first: `evil-gpu take game`) |
 | `Art/` | `ArtScene`, started with `--art`: one panel per kind of overlay drawing (pictures, frames, smooth and hard edges, lines, styled text, fading a group), with the pictures from `content/ui/` (made by `make_ui.py`) |
 
 ## On the server
@@ -55,6 +56,7 @@ parts, `Update` runs them in order, `Draw` paints the overlay.
 | import | Godot imports the demo's models, textures, fonts and sounds |
 | frame 90 | the demo renders under xvfb, `documents/screenshots/orbit.png` is saved, no leaks |
 | the overlay's art | `--art` renders the art scene, `documents/screenshots/overlay-art.png` is saved, no errors or leaks; `scripts/edge-check.py` counts blended pixels where three hard (0.4.6) and three smooth (0.4.8) shapes cross a row, and fails if a smooth one has fewer than two; it also fails on any off-colour pixel where parts of one colour meet (two halves on an upright line, two triangles on a slant), hard or smooth |
+| character shading | when the turn-based game's Postman package is there (or `EVIL_SHADING_CONTENT` names another content folder with `characters/postman`): `--shading` runs all three shadings, no errors or leaks; `scripts/shading-check.py` counts the face's pixels in the package's skin tones and line colour (within 3 of 255): `Flat` has the lit tone and hardly any shade tone or line, `Two tones` both tones and no line, `Two tones and outline` both tones and the line. Without the package the step says it is skipped |
 | driven run | real X11 keys and mouse: pause, find a pawn, select it, zoom, resize to 1024x640, Move, Attack, mute; every step logged; the recorded game audio is not silent; no leaks |
 
 Open the three screenshots after a green run. A green run with a wrong picture is not done.

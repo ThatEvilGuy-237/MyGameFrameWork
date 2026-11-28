@@ -11,8 +11,9 @@ public sealed class CharacterModel : WorldObject
     private readonly CharacterLook _look;
     private readonly Wardrobe _wardrobe;
     private readonly FaceTicker _faces;
+    private readonly ShadingFollower _shading;
 
-    internal CharacterModel(CharacterDescription told, ICharacterFiles files, SurfaceShader shader)
+    internal CharacterModel(CharacterDescription told, ICharacterFiles files, LookKit kit, CharacterLighting lighting)
         : base(new Node3D(), told.Name)
     {
         _told = told;
@@ -21,7 +22,7 @@ public sealed class CharacterModel : WorldObject
         LoadedScene body = Hung(files.Scene(told.Body.File));
         try
         {
-            _look = new CharacterLook(shader, new PictureBook(told.Pictures, files));
+            _look = new CharacterLook(told.Outline, kit, new PictureBook(told.Pictures, files), lighting.Shading);
             foreach (PartDescription part in told.Body.Parts)
             {
                 _look.Paint(body.Mesh(part.Name), part);
@@ -32,6 +33,9 @@ public sealed class CharacterModel : WorldObject
             _faces = new FaceTicker(Clips, _look, told.Expressions);
             _faces.Name = "Faces";
             Node.AddChild(_faces);
+            _shading = new ShadingFollower(lighting, _look);
+            _shading.Name = "Shading";
+            Node.AddChild(_shading);
         }
         catch
         {
@@ -55,6 +59,8 @@ public sealed class CharacterModel : WorldObject
     internal int SkinTriangles => _wardrobe.SkinTriangles;
 
     internal void ShowFaceNow() => _faces.Tick();
+
+    internal void ShadeNow() => _shading.Follow();
 
     public void Wear(string piece)
     {

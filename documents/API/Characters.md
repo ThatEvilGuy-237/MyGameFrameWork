@@ -1,6 +1,6 @@
 ---
 tags: [api, characters]
-aliases: [CharacterModel, Clothing, Clips]
+aliases: [CharacterModel, Clothing, Clips, CharacterShading, CharacterLighting, Shading, Key light, Outline]
 ---
 
 # Characters
@@ -24,14 +24,13 @@ package's own.
 
 > [!note] Only what Blender made
 > The owner: "I just want the original models we made in Blender load in, that's all. Not any extra effects."
-> A character is drawn in the plain colours and pictures of its package. No light changes it, and since 0.4.2 no
-> code can either: `Wash`, which faded a character toward a colour, is gone. A game that wants a character to look
-> different asks for it in Blender.
+> A character is drawn in the colours and pictures of its package. No scene light, fog or code tints it: `Wash`,
+> which faded a character toward a colour, is gone since 0.4.2. A game that wants a character to look different asks
+> for it in Blender.
 >
-> No shading and no outline yet (owner: "just load model, shading is for later"). The package already carries what
-> shading needs (a shade colour per surface, the rim, the outline's colour and width), and the engine reads and
-> checks it. The shading that 0.4.0 had (two tones, an outline, a light of its own for characters) is at tag
-> `v0.4.0`.
+> Since 0.4.9 a game chooses how much of the designed look it shows (owner, 2026-11-28: "now apply shading"): the
+> plain colours (`Flat`, the default), or the two tones and the outline the character was designed with. Both come
+> from the package; the engine adds no colour of its own.
 
 ## CharacterModel
 
@@ -78,6 +77,41 @@ character is refused when it is loaded, with the clip's name and both lengths. T
 turn-based game held one pose per clip (0.03 s) under a description of 8 s, and loaded without a word: a figure
 changed pose and never moved. Since 0.4.3 that cannot load.
 
+## Shading
+
+```csharp
+Game.Characters.Shading = CharacterShading.TwoTonesAndOutline;
+Game.Characters.KeyLight = new Vector3(0.55f, -0.6f, -0.75f);
+```
+
+![[r34-shading.png]]
+
+The Postman of the turn-based game in each shading, made by the engine (`scripts/shading-shot.sh`, Forward+ on the
+graphics card): both figures, the face, a bare hand on the bag. The broad shade over the eyes is the shadow of the
+cap's peak; see "The package" below.
+
+| Member | What |
+|---|---|
+| `Game.Characters.Shading` | the shading of every character, at once: one of `CharacterShading.All`. Characters already in the world change on the next frame, in the middle of a clip, dressed or held still; nothing is loaded again |
+| `CharacterShading.Flat` | the package's plain colours and pictures, no light, no line. The default, so a game that does not ask looks as before |
+| `CharacterShading.TwoTones` | each surface in its lit colour where the key light falls on it and its shade colour where it does not or where a shadow lies; the rim and the pictures as the package says |
+| `CharacterShading.TwoTonesAndOutline` | the same with the package's dark line around every part the package outlines: the full designed look |
+| `CharacterShading.All` | the three in that order, for a list a player chooses from; `Name` is what to show ("Flat", "Two tones", "Two tones and outline") |
+| `Game.Characters.KeyLight` | the way the key light falls, **as the camera sees it**: x to the right, y up, z into the picture. It turns with the camera, as the light did in Blender. `CharacterLighting.AsDesigned` (0.55, -0.6, -0.75), the start value, is the light the characters were designed under: from the viewer's upper left |
+
+The two tones are exactly the package's: measured on the Postman's face, the skin is `#F9E4D4` lit and `#DDB8B6` in
+shade, the coat `#293354` and `#1B233B`, the scarf `#C0392F` and `#8C2720`, the outline `#3F2738`, each the package's
+colour to the last digit on Forward+ (within 2 of 255 on Mobile, within 3 on Compatibility, as for `Flat`).
+
+The key light is the engine's own: it lights characters only, and only characters throw shadows in it, so a hat
+shades a face and an arm shades a coat, while the ground stays as the scene's `Sun` lights it. The scene's lights
+(`Sun`, `Lamp`, `Spotlight`) do not light characters; a character still throws its shadow on the ground in the
+`Sun`. While characters are shaded the shadows of directional lights have hard edges (Godot's soft filter breaks
+the edge between two tones into dots); with `Flat` the game's own setting is back.
+
+Parts that exist only to throw a shadow (a slab under a cap's peak, a shape under the jaw) throw it in the key light
+and are never drawn; with `Flat` they do nothing.
+
 ## The package
 
 `Game.Content.Character("characters/young-man")` names a folder:
@@ -99,22 +133,34 @@ each is refused when the character is loaded, with the name of what is wrong.
 The packages of the turn-based game are made by `character/game-export.sh` in the character design research
 project, from the Blender files of the saved models.
 
+> [!warning] A shadow the package throws that Blender did not
+> In Blender a cap's peak throws no shadow; a shorter slab under it (`cap-shade`) throws the shadow on the face. The
+> export joins the peak into the `cap` part, which throws shadows, so the whole peak shades the face down to the
+> eyes in the two-tone shadings. The fix belongs in the export (keep the peak in a part of its own with
+> `"shadow": "off"`); the engine draws what the package says.
+
 ## What Godot does not do, and how the engine does it
 
 | Godot has no | The engine |
 |---|---|
 | clothing on another file's rig | binds each piece to the character's bones by name |
 | skin hidden under clothing | every skin triangle carries a patch number; the engine draws the skin without the patches the worn pieces cover |
-| material for a colour with painted layers | a small shader of its own: one colour, an inside colour, two painted layers with their weights; no light in it |
+| material for a colour with painted layers | a small shader of its own: one colour, an inside colour, two painted layers with their weights; no light in it (`Flat`) |
+| material that carries Blender's two tones | a second shader: the lit or the shade colour, chosen by the key light and its shadows, with the rim, the inside colour, and the painted layers with their shade tints |
+| outline | a second pass that draws the part a little larger, back faces only, never thinner than one pixel and never into a shadow map. It goes out along the average normal of the corners that meet at a point, as Blender's line does, so it stays closed where a cap or a bag has hard edges |
+| light for characters only | the key light, on a layer of its own, turned with the camera |
 | face pictures that follow an animation | reads the clip's faces and swaps the pictures |
 
-A pixel of a surface is the colour its package names, whatever the scene's light, fog or time of day. Measured on
-the strongman in the picture above: the leotard is `#BF3438` on screen and `#BE3438` in Blender's own picture of
+A pixel of a surface is a colour its package names (with `Flat` its lit colour, with two tones its lit or its
+shade colour), whatever the scene's light, fog or time of day. Measured on the strongman in the first picture: the leotard is `#BF3438` on screen and `#BE3438` in Blender's own picture of
 him, the skin `#F9E4D4` in both. A scene that changes the whole picture afterwards (a tone mapping other than
 `Linear`, glow, fog) still changes a character with it, so a scene that must show the colours as made uses none of
 those. The colours come out the same on Godot's three renderers (Forward+, Mobile, Compatibility); compared side by
-side. A character still throws its shadow on the ground in the scene's `Sun`. Parts that exist only to throw a
+side. The painted pictures do not: on Compatibility they come out paler (the eyes' irises, in every shading, seen in
+0.4.9 next to Forward+). The cause is not found yet (a picture's colours read undecoded is the first guess); the
+server's checks run on Compatibility, the game on the PC runs Forward+. A character still throws its shadow on the ground in the scene's `Sun`. Parts that exist only to throw a
 shadow onto the character itself are not drawn.
 
-Not built: shading and the outline, effects on a character, showing an expression on demand (the packages carry them, only clips use
-them), physics on hair or cloth, weapons in the hand.
+Not built: effects on a character, showing an expression on demand (the packages carry them, only clips use
+them), physics on hair or cloth, weapons in the hand, a key light fixed in the world (it always turns with the
+camera), a shading per character.

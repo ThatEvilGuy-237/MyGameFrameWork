@@ -32,6 +32,8 @@ public sealed class ContentLibrary
 
     public CharacterModel Character(string path) => _characters.Load(Locate(path));
 
+    internal CharacterLighting Characters => _characters.Lighting;
+
     internal void Close()
     {
         _characters.Close();

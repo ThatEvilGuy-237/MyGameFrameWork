@@ -1,12 +1,39 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.9 (November 2026)
+
+Shading for characters, as a choice. A game built for 0.4.8 builds unchanged and looks the same: the default is
+`Flat`, the look of 0.4.2 to 0.4.8.
+
+**New**
+
+| What | Where |
+|---|---|
+| `Game.Characters` (`CharacterLighting`): `Shading` and `KeyLight` for every character at once | [[Characters]] |
+| `CharacterShading.Flat`, `TwoTones`, `TwoTonesAndOutline`, `CharacterShading.All` (in that order) and `Name` | [[Characters]] |
+| `CharacterLighting.AsDesigned`: the key light the characters were designed under, the start value | [[Characters]] |
+| `OrbitDemo --shading <content folder>` and `scripts/shading-shot.sh`: the same character in the three shadings, checked against its package's tones | [[Run the Sample]] |
+
+**Changed behaviour**
+
+| What | Before (0.4.8) | Now |
+|---|---|---|
+| `Sun`, `Lamp`, `Spotlight` | lit every layer | light everything but characters; characters still throw their shadows in them. Characters were unshaded before, so nothing shows this unless a game shades them |
+| the outlined parts of a character | loaded as they are | get a second normal per corner for the line (the average where corners meet); the shading normals and the look under `Flat` are unchanged |
+| shadows of directional lights | the project's soft filter | hard edges while characters are shaded, the project's filter again under `Flat` |
+
+The two-tone shader, the line and the key light are the ones of 0.4.0 (tag `v0.4.0`), with four changes: the key
+light turns with the camera; only the key light picks the tones (in 0.4.0 a scene's `Sun` added to them); the line
+stays closed at hard edges; and the shadow bias is smaller, because with Godot's default most of a thin cap peak's shadow
+was lost on Forward+ while Compatibility showed it.
 
 ## 0.4.8 (November 2026)
 

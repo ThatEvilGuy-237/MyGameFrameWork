@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 
-uniform vec3 base_color = vec3(1.0);
+uniform vec3 lit_color = vec3(1.0);
 uniform vec3 inside_color = vec3(0.0);
 uniform float inside_amount = 0.0;
 uniform sampler2D paint_a : source_color, repeat_disable, filter_linear_mipmap;
@@ -31,7 +31,7 @@ float weighed(vec4 choice) {
 }
 
 void fragment() {
-	vec3 colour = base_color;
+	vec3 colour = lit_color;
 	vec4 first = painted(paint_a, paint_a_region, UV);
 	colour = mix(colour, first.rgb, first.a * weighed(paint_a_weight) * paint_a_amount);
 	vec4 second = painted(paint_b, paint_b_region, UV);

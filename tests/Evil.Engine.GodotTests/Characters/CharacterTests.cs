@@ -30,7 +30,7 @@ internal static class CharacterTests
         Godot.MeshInstance3D hat = search.Mesh("hat") ?? throw new CheckFailed("the hat does not hang on the character's rig");
         Check.Equal("Head", hat.Skin.GetBindName(1).ToString(), "bound to the bone by its name");
         Check.Equal(1, search.Count<Godot.Skeleton3D>(), "the hat's own rig is gone");
-        Check.Near(0.2f, search.Material("hat").GetShaderParameter("base_color").AsVector3().X, "painted in the colour its package gives");
+        Check.Near(0.2f, search.Material("hat").GetShaderParameter("lit_color").AsVector3().X, "painted in the colour its package gives");
         puppet.TakeOff("hat");
         Check.True(search.Mesh("hat") is null && puppet.Worn.Count == 0, "taken off");
         content.Close();

@@ -405,3 +405,21 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   where the parts meet; run on the 0.4.7 band it fails, on the new one it passes. Not fixable this way: a shape of
   another colour laid edge on edge over a shape still lets up to a quarter of the lower colour show along that
   line (documented in [[Screen]] with the remedy). 100 pure and 157 Godot tests. ![[overlay-art.png]]
+- 2026-11-28 R34: **Shading as a choice (0.4.9).** The owner: "now apply shading and add under debug shadings that
+  light might grow but add fitting shading". The fitting shading is the one the characters were designed with in
+  Blender: two tones per surface picked by one clear light, and a dark line. `Game.Characters.Shading` takes
+  `CharacterShading.Flat` (the default, the look of 0.4.2 to 0.4.8), `TwoTones` or `TwoTonesAndOutline`, in the
+  order of `CharacterShading.All`, for every character at once; each character follows on its next frame, mid-clip,
+  dressed or held still, and back to `Flat` leaves no node, line or layer behind. The shader, the line and the key
+  light of 0.4.0 are back, with four changes found on the way: Blender's renders put the light at the camera's upper
+  left, so the key light now turns with the camera (`KeyLight` as the camera sees it, `AsDesigned` at first); in
+  0.4.0 a scene's `Sun` also lifted the tones, so scene lights now leave the character layer to the key light (a
+  test scene first showed the cull mask does not stop a shadow on the ground); the line opened at hard edges (192
+  split corners on the cap, 290 on the satchel), so it goes out along the average normal, kept in the tangent;
+  and Godot's default shadow bias lost most of the cap peak's shadow on Forward+ while Compatibility showed it, so
+  the bias is smaller and the edge hard while shaded. Measured on Forward+: every tone of the Postman's face, coat,
+  scarf, cap and line is the package's colour exactly (Mobile within 2, Compatibility within 3). Found, not
+  fixed: the package's cap peak throws a shadow that Blender's does not (the export joins it into a casting part),
+  and painted pictures are paler on Compatibility in every shading. `OrbitDemo --shading` and
+  `scripts/shading-shot.sh` show the Postman in all three; check.sh checks the tones. 100 pure and 169 Godot
+  tests. ![[r34-shading.png]]
