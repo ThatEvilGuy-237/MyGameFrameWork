@@ -423,3 +423,17 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   and painted pictures are paler on Compatibility in every shading. `OrbitDemo --shading` and
   `scripts/shading-shot.sh` show the Postman in all three; check.sh checks the tones. 100 pure and 169 Godot
   tests. ![[r34-shading.png]]
+- 2026-11-28 R35: **The ground keeps its soft shadows (0.4.10).** The review of 0.4.9 found that shaded characters
+  turned every directional light's shadow hard, so the turn-based game's grey platform, which starts in the shaded
+  look, showed its figures' shadows as steps of about 8 screen pixels. The key light now keeps its own edge clean (blur
+  0.1, bias raised tenfold: Godot scales the bias with the blur, a blur of zero striped the coat with acne, and too
+  much bias lost the satchel flap's small shadow) and the scene's lights keep the game's soft filter. The ground was
+  still softer than under `Flat`: Godot splits one directional shadow map side by side between the lights that throw
+  shadows, so the `Sun` had half the width. While characters are shaded the map is now twice the game's size (back
+  under `Flat` and when the content closes). Measured on the demo, ground pixels more than 5 of 255 off `Flat`: 2,365
+  in 0.4.9, 3,115 with the blur alone, 1,238 now, all on the soft edge (the doubled map is twice as fine one way, so
+  not pixel for pixel). Also: the key light's docs and error said "z into the picture"; it is negative z, and a test
+  checks that the designed light lights a face turned to the camera. The packages were exported again the same day
+  with the peaks and brims in parts that throw no shadow, so the shade over the eyes is gone; `shading-check.py`
+  wants 6,000 shade pixels on the face instead of 10,000 (Flat has 1,762), because the 10,000 counted that shadow.
+  100 pure and 171 Godot tests. ![[r35-shading.png]]

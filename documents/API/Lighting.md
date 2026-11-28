@@ -42,8 +42,12 @@ A bad spotlight angle is refused before anything is made, so nothing is left beh
 > A scene's lights light the world, not the characters made in Blender (since 0.4.9). A character still throws its
 > shadow on the ground in the `Sun`. Its own shading comes from the key light that the engine keeps for
 > characters: `Game.Characters.Shading` and `Game.Characters.KeyLight`, see [[Characters]] ("Shading"). With the
-> default `Flat` shading nothing about the scene's lights changes what a character looks like, as before. While
-> characters are shaded, the shadows of every directional light have hard edges.
+> default `Flat` shading nothing about the scene's lights changes what a character looks like, as before. The
+> scene's lights keep the game's own soft shadow filter in every shading (since 0.4.10; in 0.4.9 every directional
+> light's shadow turned hard while characters were shaded). Godot shares one shadow map between the directional
+> lights that throw shadows, so while characters are shaded the map is twice as large and the `Sun` keeps the
+> detail it has under `Flat`. The key light is given as the camera sees it: x to the right, y up, negative z into
+> the picture.
 
 ## Atmosphere
 
