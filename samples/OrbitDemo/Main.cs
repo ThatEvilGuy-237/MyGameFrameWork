@@ -5,6 +5,11 @@ public partial class Main : GameMain
     protected override GameHost CreateGame()
     {
         SampleOptions options = SampleOptions.Parse(Arguments);
+        if (options.ShadingContent is not null)
+        {
+            return ShadingDemo(options);
+        }
+
         Scene first = options.Art ? new ArtScene() : new OrbitScene(options);
         GameBuilder builder = GameBuilder.Create(new WindowSettings("Evil Engine orbit demo", 1280, 720))
             .ClearColor(Color.FromHex("#1B2A2A"))
@@ -17,5 +22,14 @@ public partial class Main : GameMain
         }
 
         return builder.Build();
+    }
+
+    private static GameHost ShadingDemo(SampleOptions options)
+    {
+        string shots = options.CapturePath ?? throw new ArgumentException("--shading needs --capture <file.png>: the scene saves its pictures next to it.");
+        return GameBuilder.Create(new WindowSettings("Evil Engine shading demo", 1280, 720))
+            .Content(options.ShadingContent!)
+            .Start(new ShadingScene(shots))
+            .Build();
     }
 }

@@ -9,18 +9,12 @@ internal sealed class SurfaceLook
     private static readonly string[] Slots = ["paint_a", "paint_b"];
 
     private readonly List<PaintLayer> _paints = new List<PaintLayer>();
+    private readonly SurfaceDescription _surface;
 
-    public SurfaceLook(SurfaceDescription surface, Shader shader, PictureBook pictures)
+    public SurfaceLook(SurfaceDescription surface, PictureBook pictures)
     {
+        _surface = surface;
         Material = new ShaderMaterial();
-        Material.Shader = shader;
-        Material.SetShaderParameter("base_color", surface.Lit.ToGodot());
-        if (surface.Inside is Vector3 inside)
-        {
-            Material.SetShaderParameter("inside_color", inside.ToGodot());
-            Material.SetShaderParameter("inside_amount", 1f);
-        }
-
         if (surface.Paints.Count > Slots.Length)
         {
             throw new InvalidDataException($"Character: the surface '{surface.Name}' has {surface.Paints.Count} paint layers; a surface takes {Slots.Length}.");
@@ -33,6 +27,30 @@ internal sealed class SurfaceLook
     }
 
     public ShaderMaterial Material { get; }
+
+    public void Use(Shader shader)
+    {
+        Material.Shader = shader;
+        Material.SetShaderParameter("lit_color", _surface.Lit.ToGodot());
+        Material.SetShaderParameter("shade_color", _surface.Shade.ToGodot());
+        Material.SetShaderParameter("threshold", _surface.Threshold);
+        if (_surface.Rim is RimDescription rim)
+        {
+            Material.SetShaderParameter("rim_color", rim.Colour.ToGodot());
+            Material.SetShaderParameter("rim_facing", rim.Facing);
+        }
+
+        if (_surface.Inside is Vector3 inside)
+        {
+            Material.SetShaderParameter("inside_color", inside.ToGodot());
+            Material.SetShaderParameter("inside_amount", 1f);
+        }
+
+        foreach (PaintLayer paint in _paints)
+        {
+            paint.Write();
+        }
+    }
 
     public void Show(IReadOnlyDictionary<string, string> swaps)
     {

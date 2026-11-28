@@ -1,6 +1,6 @@
 ---
 tags: [api, lighting]
-aliases: [Lights, Sun, Lamp, Spotlight, Atmosphere, Sky]
+aliases: [Lights, Sun, Lamp, Spotlight, Atmosphere, Sky, Key light]
 ---
 
 # Lighting
@@ -37,6 +37,13 @@ Every light has `Color`, `Intensity` (never below 0) and `Shadows`.
 | `Spotlight` | a cone of light; points down by default | `Direction`, `Range`, `Angle` (middle to edge, 0 to 180), `Softness` |
 
 A bad spotlight angle is refused before anything is made, so nothing is left behind.
+
+> [!note] Characters have a light of their own
+> A scene's lights light the world, not the characters made in Blender (since 0.4.9). A character still throws its
+> shadow on the ground in the `Sun`. Its own shading comes from the key light that the engine keeps for
+> characters: `Game.Characters.Shading` and `Game.Characters.KeyLight`, see [[Characters]] ("Shading"). With the
+> default `Flat` shading nothing about the scene's lights changes what a character looks like, as before. While
+> characters are shaded, the shadows of every directional light have hard edges.
 
 ## Atmosphere
 

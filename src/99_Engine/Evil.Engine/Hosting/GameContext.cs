@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Evil.Engine.Audio;
+using Evil.Engine.Characters;
 using Evil.Engine.Core;
 using Evil.Engine.Input;
 using Evil.Engine.Motion;
@@ -42,6 +43,8 @@ public sealed class GameContext
     public Graphics Graphics { get; }
 
     public ContentLibrary Content { get; }
+
+    public CharacterLighting Characters => Content.Characters;
 
     public MotionPlayer Motion { get; }
 

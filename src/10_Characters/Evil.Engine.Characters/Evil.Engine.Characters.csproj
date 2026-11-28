@@ -3,7 +3,7 @@
   <Import Project="..\..\Godot.props" />
 
   <PropertyGroup>
-    <Description>Evil Engine characters: a rigged character made in Blender, loaded with its clothing, its colours and pictures, and the clips animated on its rig.</Description>
+    <Description>Evil Engine characters: a rigged character made in Blender, loaded with its clothing, its colours and pictures in a choice of shading (flat, two tones, two tones and outline) under a key light of its own, and the clips animated on its rig.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,7 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Look\Shaders\surface.gdshader" LogicalName="surface.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\flat.gdshader" LogicalName="flat.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\two-tones.gdshader" LogicalName="two-tones.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\line.gdshader" LogicalName="line.gdshader" />
   </ItemGroup>
 
 </Project>

@@ -10,3 +10,4 @@ global using Evil.Engine.Input;
 global using Evil.Engine.Mathematics;
 global using Evil.Engine.Motion;
 global using Evil.Engine.Audio;
+global using Evil.Engine.Characters;

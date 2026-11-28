@@ -2,9 +2,9 @@ namespace OrbitDemo;
 
 internal sealed class SampleOptions
 {
-    private const string Usage = "Use --capture <file.png> [--frame <n>] [--drive] [--record-audio <file.wav>] [--art].";
+    private const string Usage = "Use --capture <file.png> [--frame <n>] [--drive] [--record-audio <file.wav>] [--art] [--shading <content folder with characters/postman>].";
 
-    private static readonly CommandLineFlag[] Flags = [new CaptureFlag(), new FrameFlag(), new DriveFlag(), new RecordAudioFlag(), new ArtFlag()];
+    private static readonly CommandLineFlag[] Flags = [new CaptureFlag(), new FrameFlag(), new DriveFlag(), new RecordAudioFlag(), new ArtFlag(), new ShadingFlag()];
 
     public string? CapturePath { get; set; }
 
@@ -13,6 +13,8 @@ internal sealed class SampleOptions
     public bool Driven { get; set; }
 
     public bool Art { get; set; }
+
+    public string? ShadingContent { get; set; }
 
     public string? RecordAudioPath { get; set; }
 

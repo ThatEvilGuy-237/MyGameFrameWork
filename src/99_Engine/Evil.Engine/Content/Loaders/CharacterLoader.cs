@@ -9,22 +9,25 @@ internal sealed class CharacterLoader
     private readonly Dictionary<string, CharacterDescription> _told = new Dictionary<string, CharacterDescription>(StringComparer.Ordinal);
     private readonly SceneLoader _scenes = new SceneLoader();
     private readonly TextureLoader _textures;
-    private SurfaceShader? _shader;
+    private LookKit? _kit;
 
     public CharacterLoader(TextureLoader textures) => _textures = textures;
 
+    public CharacterLighting Lighting { get; } = new CharacterLighting();
+
     public CharacterModel Load(ContentLocation folder)
     {
-        _shader ??= new SurfaceShader();
-        return new CharacterModel(Describe(folder), new CharacterFiles(folder, _scenes, _textures), _shader);
+        _kit ??= new LookKit();
+        return new CharacterModel(Describe(folder), new CharacterFiles(folder, _scenes, _textures), _kit, Lighting);
     }
 
     public void Close()
     {
         _told.Clear();
         _scenes.Close();
-        _shader?.Dispose();
-        _shader = null;
+        Lighting.Close();
+        _kit?.Dispose();
+        _kit = null;
     }
 
     private CharacterDescription Describe(ContentLocation folder)

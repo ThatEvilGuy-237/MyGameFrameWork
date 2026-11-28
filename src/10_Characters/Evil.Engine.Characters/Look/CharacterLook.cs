@@ -1,3 +1,4 @@
+using Evil.Engine.Platform;
 using Godot;
 
 namespace Evil.Engine.Characters;
@@ -6,54 +7,54 @@ internal sealed class CharacterLook
 {
     private static readonly IReadOnlyDictionary<string, string> NoSwaps = new Dictionary<string, string>();
 
-    private readonly Dictionary<MeshInstance3D, List<SurfaceLook>> _painted = new Dictionary<MeshInstance3D, List<SurfaceLook>>();
-    private readonly SurfaceShader _shader;
+    private readonly Dictionary<MeshInstance3D, PartLook> _parts = new Dictionary<MeshInstance3D, PartLook>();
+    private readonly LookKit _kit;
     private readonly PictureBook _pictures;
+    private readonly ShaderMaterial _line = new ShaderMaterial();
     private IReadOnlyDictionary<string, string> _swaps = NoSwaps;
 
-    public CharacterLook(SurfaceShader shader, PictureBook pictures)
+    public CharacterLook(OutlineDescription outline, LookKit kit, PictureBook pictures, CharacterShading shading)
     {
-        _shader = shader;
+        _kit = kit;
         _pictures = pictures;
+        Shading = shading;
+        _line.Shader = kit.Shaders.Line;
+        _line.SetShaderParameter("line_color", outline.Colour.ToGodot());
+        _line.SetShaderParameter("width", outline.Width);
     }
+
+    public CharacterShading Shading { get; private set; }
 
     public void Paint(MeshInstance3D mesh, PartDescription part)
     {
-        if (part.Shadow == ShadowRole.Only)
+        if (part.Outline && part.Shadow != ShadowRole.Only)
         {
-            mesh.Visible = false;
-            return;
+            mesh.Mesh = _kit.Lines.For(mesh.Mesh);
         }
 
-        if (mesh.Mesh.GetSurfaceCount() != part.Surfaces.Count)
-        {
-            throw new InvalidDataException($"Character: the part '{part.Name}' has {mesh.Mesh.GetSurfaceCount()} surfaces in its file, its description lists {part.Surfaces.Count}.");
-        }
-
-        mesh.CastShadow = part.Shadow == ShadowRole.Off ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On;
-        List<SurfaceLook> surfaces = new List<SurfaceLook>();
-        for (int index = 0; index < part.Surfaces.Count; index++)
-        {
-            SurfaceLook surface = new SurfaceLook(part.Surfaces[index], _shader.Native, _pictures);
-            surface.Show(_swaps);
-            mesh.SetSurfaceOverrideMaterial(index, surface.Material);
-            surfaces.Add(surface);
-        }
-
-        _painted[mesh] = surfaces;
+        PartLook look = new PartLook(mesh, part, _pictures);
+        look.Restyle(Shading, _kit.Shaders, _line);
+        look.Show(_swaps);
+        _parts[mesh] = look;
     }
 
-    public void Forget(MeshInstance3D mesh) => _painted.Remove(mesh);
+    public void Forget(MeshInstance3D mesh) => _parts.Remove(mesh);
 
     public void Show(IReadOnlyDictionary<string, string> swaps)
     {
         _swaps = swaps;
-        foreach (List<SurfaceLook> surfaces in _painted.Values)
+        foreach (PartLook part in _parts.Values)
         {
-            foreach (SurfaceLook surface in surfaces)
-            {
-                surface.Show(swaps);
-            }
+            part.Show(swaps);
+        }
+    }
+
+    public void Restyle(CharacterShading shading)
+    {
+        Shading = shading;
+        foreach (PartLook part in _parts.Values)
+        {
+            part.Restyle(shading, _kit.Shaders, _line);
         }
     }
 }

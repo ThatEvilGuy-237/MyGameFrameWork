@@ -11,6 +11,7 @@ public abstract class Light : WorldObject
     private protected Light(Light3D node)
         : base(node)
     {
+        node.LightCullMask = RenderLayers.AllButCharacters;
     }
 
     public Color Color

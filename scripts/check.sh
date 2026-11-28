@@ -74,6 +74,16 @@ test -s "$shots/overlay-art.png" || { echo "no art frame was captured" >&2; exit
 convert "$shots/overlay-art.png" -depth 8 ppm:- | python3 -I scripts/edge-check.py
 echo "saved $shots/overlay-art.png"
 
+shading_content="${EVIL_SHADING_CONTENT:-/mnt/hdd/projects/turn-based-game/game/content}"
+if [ -f "$shading_content/characters/postman/character.json" ]; then
+  echo "== character shading on a real package (OrbitDemo --shading), Flat, Two tones, Two tones and outline"
+  shading_sheet="$(mktemp --suffix .png)"
+  bash scripts/shading-shot.sh "$shading_sheet" | grep -E "^(ok|FAIL)"
+  rm -f "$shading_sheet"
+else
+  echo "== character shading: skipped, no package at $shading_content/characters/postman (set EVIL_SHADING_CONTENT)"
+fi
+
 if command -v xdotool >/dev/null && command -v xvfb-run >/dev/null; then
   echo "== OrbitDemo driven with real keys and mouse"
   drive_log="$(mktemp)"

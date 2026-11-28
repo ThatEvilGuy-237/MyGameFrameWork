@@ -42,6 +42,7 @@ These are `protected`: they belong to the scene. They throw a clear error when u
 | `Motion` | moves, hops and turns, queued per object (see [[Motion]]) |
 | `Audio` | sounds, music and volume groups (see [[Audio]]) |
 | `Content` | models, textures, fonts and sounds from the content folder (see [[Content]]) |
+| `Characters` | the shading of every character and the way their key light falls (see [[Characters]]) |
 | `Display` | window title, size, full screen (see [[Screen]]) |
 | `Scenes` | the stack: `Push(scene)`, `Pop()`, `Switch(scene)`, `Current`; changes happen after the frame's updates |
 | `Time`, `ScreenSize` | this frame's time and the screen size in pixels |
