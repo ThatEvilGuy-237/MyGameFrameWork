@@ -6,10 +6,13 @@ namespace Evil.Engine.Characters;
 internal sealed partial class KeyLight : DirectionalLight3D
 {
     private const float Reach = 30f;
-    private const float Bias = 0.02f;
+    private const float Bias = 0.01f;
     private const float NormalBias = 0.5f;
+    private const float Blur = 0.1f;
+    private const int Shares = 2;
 
-    private const string FilterSetting = "rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality";
+    private const string MapSize = "rendering/lights_and_shadows/directional_shadow/size";
+    private const string MapDepth = "rendering/lights_and_shadows/directional_shadow/16_bits";
 
     private Vector3 _seen = Vector3.Forward;
 
@@ -21,8 +24,9 @@ internal sealed partial class KeyLight : DirectionalLight3D
         ShadowEnabled = true;
         DirectionalShadowMode = ShadowMode.Parallel4Splits;
         DirectionalShadowMaxDistance = Reach;
-        ShadowBias = Bias;
+        ShadowBias = Bias / Blur;
         ShadowNormalBias = NormalBias;
+        ShadowBlur = Blur;
         Visible = false;
     }
 
@@ -34,9 +38,15 @@ internal sealed partial class KeyLight : DirectionalLight3D
 
     public void Shine(bool on)
     {
+        if (on == Visible)
+        {
+            return;
+        }
+
         Visible = on;
-        RenderingServer.ShadowQuality made = (RenderingServer.ShadowQuality)ProjectSettings.GetSetting(FilterSetting, (int)RenderingServer.ShadowQuality.SoftLow).AsInt32();
-        RenderingServer.DirectionalSoftShadowFilterSetQuality(on ? RenderingServer.ShadowQuality.Hard : made);
+        int made = ProjectSettings.GetSetting(MapSize, 4096).AsInt32();
+        bool shallow = ProjectSettings.GetSetting(MapDepth, true).AsBool();
+        RenderingServer.DirectionalShadowAtlasSetSize(on ? made * Shares : made, shallow);
     }
 
     public override void _Process(double delta) => Follow();

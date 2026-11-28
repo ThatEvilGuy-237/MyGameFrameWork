@@ -1,12 +1,33 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.10 (November 2026)
+
+A fix for 0.4.9's shading, from its review. A game built for 0.4.9 builds unchanged.
+
+**Changed behaviour**
+
+| What | Before (0.4.9) | Now |
+|---|---|---|
+| shadows of the scene's directional lights (the ground's shadows under the `Sun`) while characters are shaded | hard edges, in steps of about 8 screen pixels | the game's own soft filter, as under `Flat` |
+| the key light's own shadow | hard through the global filter | a clean edge of its own (blur 0.1, bias raised to match) |
+| the directional shadow map while characters are shaded | the game's size, split between `Sun` and key light | twice the game's size, so the `Sun` keeps the detail it has under `Flat` (128 MB of graphics memory at Godot's default size); the game's size again under `Flat` and when the content closes |
+
+**Fixed**
+
+| What | Where |
+|---|---|
+| `Game.Characters.KeyLight` was documented, and refused in its error message, as "z into the picture"; into the picture is negative z, as `AsDesigned` (0.55, -0.6, -0.75) shows. A test now checks that a light with a negative z lights a face turned to the camera | [[Characters]] |
+
+The packages of the turn-based game were exported again on the same day: a cap's peak and a hat's brim throw no
+shadow, as in Blender (a part of their own with `"shadow": "off"`), so the broad shade over the eyes is gone.
 
 ## 0.4.9 (November 2026)
 

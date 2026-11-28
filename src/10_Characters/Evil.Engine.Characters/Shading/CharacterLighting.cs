@@ -36,7 +36,7 @@ public sealed class CharacterLighting
         {
             if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) || value.LengthSquared() < 1e-12f)
             {
-                throw new ArgumentException($"Characters.KeyLight is the way the light falls as the camera sees it (x to the right, y up, z into the picture) and needs a direction with a length, got {value}: try CharacterLighting.AsDesigned.", nameof(value));
+                throw new ArgumentException($"Characters.KeyLight is the way the light falls as the camera sees it (x to the right, y up, negative z into the picture) and needs a direction with a length, got {value}: try CharacterLighting.AsDesigned.", nameof(value));
             }
 
             _keyLight = Vector3.Normalize(value);
@@ -63,6 +63,7 @@ public sealed class CharacterLighting
     {
         if (_key is not null)
         {
+            _key.Shine(false);
             _key.GetParent()?.RemoveChild(_key);
             _key.Free();
             _key = null;

@@ -84,11 +84,12 @@ Game.Characters.Shading = CharacterShading.TwoTonesAndOutline;
 Game.Characters.KeyLight = new Vector3(0.55f, -0.6f, -0.75f);
 ```
 
-![[r34-shading.png]]
+![[r35-shading.png]]
 
 The Postman of the turn-based game in each shading, made by the engine (`scripts/shading-shot.sh`, Forward+ on the
-graphics card): both figures, the face, a bare hand on the bag. The broad shade over the eyes is the shadow of the
-cap's peak; see "The package" below.
+graphics card): both figures, the face, a bare hand on the bag. Under the cap only a thin shade lies on the
+forehead, as in Blender: the peak throws no shadow, the shorter slab under it does (the package since 2026-11-28,
+see "The package" below).
 
 | Member | What |
 |---|---|
@@ -97,7 +98,7 @@ cap's peak; see "The package" below.
 | `CharacterShading.TwoTones` | each surface in its lit colour where the key light falls on it and its shade colour where it does not or where a shadow lies; the rim and the pictures as the package says |
 | `CharacterShading.TwoTonesAndOutline` | the same with the package's dark line around every part the package outlines: the full designed look |
 | `CharacterShading.All` | the three in that order, for a list a player chooses from; `Name` is what to show ("Flat", "Two tones", "Two tones and outline") |
-| `Game.Characters.KeyLight` | the way the key light falls, **as the camera sees it**: x to the right, y up, z into the picture. It turns with the camera, as the light did in Blender. `CharacterLighting.AsDesigned` (0.55, -0.6, -0.75), the start value, is the light the characters were designed under: from the viewer's upper left |
+| `Game.Characters.KeyLight` | the way the key light falls, **as the camera sees it**: x to the right, y up, **negative z into the picture** (a positive z falls toward the viewer and lights the characters from behind). It turns with the camera, as the light did in Blender. `CharacterLighting.AsDesigned` (0.55, -0.6, -0.75), the start value, is the light the characters were designed under: from the viewer's upper left |
 
 The two tones are exactly the package's: measured on the Postman's face, the skin is `#F9E4D4` lit and `#DDB8B6` in
 shade, the coat `#293354` and `#1B233B`, the scarf `#C0392F` and `#8C2720`, the outline `#3F2738`, each the package's
@@ -106,8 +107,13 @@ colour to the last digit on Forward+ (within 2 of 255 on Mobile, within 3 on Com
 The key light is the engine's own: it lights characters only, and only characters throw shadows in it, so a hat
 shades a face and an arm shades a coat, while the ground stays as the scene's `Sun` lights it. The scene's lights
 (`Sun`, `Lamp`, `Spotlight`) do not light characters; a character still throws its shadow on the ground in the
-`Sun`. While characters are shaded the shadows of directional lights have hard edges (Godot's soft filter breaks
-the edge between two tones into dots); with `Flat` the game's own setting is back.
+`Sun`. The key light's own shadow has a clean edge: its blur is a tenth of Godot's (the soft filter breaks the edge
+between two tones into dots), with its bias raised by the same factor (Godot scales a directional light's bias with
+its blur; a blur of zero gave stripes of shadow acne), so a satchel's flap still throws its small shadow. Every other light keeps the game's soft filter. Godot shares
+one shadow map between the directional lights that throw shadows, so while characters are shaded the engine makes
+that map twice as large: the scene's `Sun` keeps the shadow detail it has under `Flat` (as wide, and finer the other
+way), and the ground's shadows look as they do under `Flat`. That costs graphics memory (8192 by 8192 at 16 bits,
+128 MB, for Godot's default size) and goes back to the game's size under `Flat`.
 
 Parts that exist only to throw a shadow (a slab under a cap's peak, a shape under the jaw) throw it in the key light
 and are never drawn; with `Flat` they do nothing.
@@ -133,11 +139,12 @@ each is refused when the character is loaded, with the name of what is wrong.
 The packages of the turn-based game are made by `character/game-export.sh` in the character design research
 project, from the Blender files of the saved models.
 
-> [!warning] A shadow the package throws that Blender did not
-> In Blender a cap's peak throws no shadow; a shorter slab under it (`cap-shade`) throws the shadow on the face. The
-> export joins the peak into the `cap` part, which throws shadows, so the whole peak shades the face down to the
-> eyes in the two-tone shadings. The fix belongs in the export (keep the peak in a part of its own with
-> `"shadow": "off"`); the engine draws what the package says.
+> [!note] What throws a shadow is the package's word
+> In Blender a cap's peak or a hat's brim throws no shadow; a shorter slab under it (`cap-shade`, `bowler-shade`,
+> `brim-shade`) throws the shadow on the face. Until 2026-11-28 the export joined the peak or brim into the casting
+> part (`cap`, `bowler`, `brim`), so in 0.4.9 the whole peak shaded the faces of every hat wearer down to the eyes.
+> The export now keeps such pieces in a part of their own with `"shadow": "off"` (`cap-unshadowed`), and the
+> packages of the turn-based game were exported again. The engine draws what the package says.
 
 ## What Godot does not do, and how the engine does it
 
