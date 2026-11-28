@@ -1,12 +1,30 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.11 (November 2026)
+
+Three small things the turn-based game's screen art needs. A game built for 0.4.10 builds unchanged.
+
+**New**
+
+| What | Where |
+|---|---|
+| `Material.ClearParts`: a texture's clear parts are left out, so a picture with alpha (a chalk ring) lies on a floor and the floor shows through | [[World]] |
+| `FrameFill.Mirror`: a part repeated at its own size with every second copy turned over, so paper with blotches shows no seam at each repeat | [[Screen]] |
+| `Canvas.Ascent(size, font)`: how far letters reach above their foot, to set a line on its foot (`y = foot - Ascent`) | [[Screen]] |
+
+**Changed behaviour**
+
+| What | Before (0.4.10) | Now |
+|---|---|---|
+| filtering of a texture on a surface | with its smaller copies, the same in every direction, so a thin line seen at a low angle faded | anisotropic (Godot's level, 4x by default): a ring lying on the floor keeps its line from a fight camera |
 
 ## 0.4.10 (November 2026)
 

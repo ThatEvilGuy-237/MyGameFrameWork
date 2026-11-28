@@ -58,6 +58,20 @@ internal static class TextStyleTests
     }
 
     [Test]
+    public static void TheAscentSaysWhereTheLettersStand()
+    {
+        RecordingTarget target = new RecordingTarget();
+        Canvas canvas = target.OpenCanvas();
+        Check.Near(15f, canvas.Ascent(18f), "from the line's top to the foot the letters stand on");
+        canvas.DrawText("Albright", new Vector2(10f, 20f), 18f, Color.White);
+        Check.Near(20f + canvas.Ascent(18f), target.Texts[0].Baseline.Y, "a line drawn from its top-left corner stands that far lower");
+        Godot.Node2D node = new Godot.Node2D();
+        GodotCanvasTarget real = new GodotCanvasTarget(node);
+        Check.True(real.Ascent(32, null) > real.Ascent(16, null), "bigger letters reach higher");
+        node.Free();
+    }
+
+    [Test]
     public static void TheRealFontSpacesBoldsAndSlants()
     {
         Godot.Node2D node = new Godot.Node2D();

@@ -62,7 +62,7 @@ internal sealed class GodotCanvasTarget(CanvasItem item) : ICanvasTarget
         FrameCut cut = new FrameCut(texture.Width, texture.Height, borders, target, edges, middle);
         foreach (FramePiece piece in cut.Pieces)
         {
-            item.DrawTextureRectRegion(texture.Native, ToGodot(piece.Target), ToGodot(piece.Source), modulate);
+            item.DrawTextureRectRegion(texture.Native, Turned(piece), ToGodot(piece.Source), modulate);
         }
     }
 
@@ -125,6 +125,12 @@ internal sealed class GodotCanvasTarget(CanvasItem item) : ICanvasTarget
     }
 
     private static Rect2 ToGodot(RectF rect) => new Rect2(rect.X, rect.Y, rect.Width, rect.Height);
+
+    private static Rect2 Turned(FramePiece piece)
+    {
+        RectF target = piece.Target;
+        return new Rect2(target.X, target.Y, piece.TurnedAcross ? -target.Width : target.Width, piece.TurnedDown ? -target.Height : target.Height);
+    }
 
     private static HorizontalAlignment ToGodot(TextAlign align) => align switch
     {

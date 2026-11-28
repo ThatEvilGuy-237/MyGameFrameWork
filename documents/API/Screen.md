@@ -54,6 +54,7 @@ scene starts from a clean transform.
 | the three text calls with a `TextStyle` last | the same, spaced, outlined, bold or slanted: see "Text style" |
 | `MeasureText(text, size)`, `MeasureText(text, size, style)`, `MeasureParagraph(text, size, width)` | sizes in pixels; usable at any time |
 | `TextFits(text, box, size, style)` | whether the line, with its outline, is no wider than the box and the box is at least `size` tall |
+| `Ascent(size, font)` | how far the letters reach above the line they stand on: a line drawn from its top-left corner stands this much lower, so a line can be set on its foot (`topLeft.Y = foot - Ascent(size)`); measured with `canvas.Font` unless a font is given, as `TextFits` |
 
 Sizes are in pixels and coordinates are screen pixels with `(0, 0)` at the top-left, the same as
 `Game.ScreenSize` and `Game.Mouse.Position`. Drawing outside `Draw` throws. A forgotten `Pop()` stops the game
@@ -109,6 +110,7 @@ inside the picture, or the call says which picture and its size. `edges` and `mi
 | `Stretch` (default) | is stretched to fit |
 | `Repeat` | is repeated at its own size; the last copy is cut |
 | `RepeatWhole` | is repeated a whole number of times, each copy stretched a little to fit (beads, ornaments) |
+| `Mirror` | is repeated at its own size with every second copy turned over, so each copy meets the next where they match: paper or cloth whose blotches would show a seam at every repeat |
 
 A frame smaller than its borders squashes its corners to fit. The engine cuts the frame into parts itself and draws
 each part on its own, so repeats meet without a line (Godot's own nine-patch wraps the picture inside one part,

@@ -8,13 +8,18 @@ namespace Evil.Engine.World;
 public sealed class Material
 {
     private Texture? _texture;
+    private bool _clearParts;
 
     public Material()
         : this(Color.White)
     {
     }
 
-    public Material(Color color) => Color = color;
+    public Material(Color color)
+    {
+        Color = color;
+        Native.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
+    }
 
     public Color Color
     {
@@ -22,9 +27,17 @@ public sealed class Material
         set
         {
             Native.AlbedoColor = value.ToGodot();
-            Native.Transparency = value.A < 1f
-                ? BaseMaterial3D.TransparencyEnum.Alpha
-                : BaseMaterial3D.TransparencyEnum.Disabled;
+            ShowThrough();
+        }
+    }
+
+    public bool ClearParts
+    {
+        get => _clearParts;
+        set
+        {
+            _clearParts = value;
+            ShowThrough();
         }
     }
 
@@ -110,5 +123,12 @@ public sealed class Material
         material.Glow = color;
         material.GlowStrength = strength;
         return material;
+    }
+
+    private void ShowThrough()
+    {
+        Native.Transparency = _clearParts || Native.AlbedoColor.A < 1f
+            ? BaseMaterial3D.TransparencyEnum.Alpha
+            : BaseMaterial3D.TransparencyEnum.Disabled;
     }
 }

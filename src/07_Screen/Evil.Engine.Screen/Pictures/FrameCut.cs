@@ -40,7 +40,7 @@ internal sealed class FrameCut
             {
                 RectF source = new RectF(column.SourceStart, row.SourceStart, column.SourceLength, row.SourceLength);
                 RectF target = new RectF(column.TargetStart, row.TargetStart, column.TargetLength, row.TargetLength);
-                Pieces.Add(new FramePiece(source, target));
+                Pieces.Add(new FramePiece(source, target, column.Turned, row.Turned));
             }
         }
     }
