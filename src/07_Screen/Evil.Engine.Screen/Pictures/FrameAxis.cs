@@ -28,14 +28,15 @@ internal sealed class FrameAxis
         }
         else
         {
-            AddTiles(spans, part, fill == FrameFill.RepeatWhole);
+            AddTiles(spans, part, fill);
         }
 
         return spans;
     }
 
-    private void AddTiles(List<FrameSpan> spans, int part, bool whole)
+    private void AddTiles(List<FrameSpan> spans, int part, FrameFill fill)
     {
+        bool whole = fill == FrameFill.RepeatWhole;
         float source = _source[part + 1] - _source[part];
         float target = _target[part + 1] - _target[part];
         float copies = whole ? MathF.Max(1f, MathF.Round(target / source, MidpointRounding.AwayFromZero)) : MathF.Ceiling(target / source - 1e-4f);
@@ -51,7 +52,9 @@ internal sealed class FrameAxis
             float start = _target[part] + i * tile;
             float length = MathF.Min(tile, _target[part + 1] - start);
             float shown = whole ? source : length;
-            spans.Add(new FrameSpan(_source[part], shown, start, length));
+            bool turned = fill == FrameFill.Mirror && i % 2 == 1;
+            float from = turned ? _source[part + 1] - shown : _source[part];
+            spans.Add(new FrameSpan(from, shown, start, length, turned));
         }
     }
 }

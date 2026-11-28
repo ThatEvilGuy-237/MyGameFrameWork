@@ -437,3 +437,14 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   with the peaks and brims in parts that throw no shadow, so the shade over the eyes is gone; `shading-check.py`
   wants 6,000 shade pixels on the face instead of 10,000 (Flat has 1,762), because the 10,000 counted that shadow.
   100 pure and 171 Godot tests. ![[r35-shading.png]]
+- 2026-11-28 R36: **Pictures on the floor, mirrored paper, letters on their foot (0.4.11).** For the turn-based
+  game's screen art (its `doc/art/ui/build.md`, "fix the feet part"). `Material.ClearParts` leaves a texture's clear
+  parts out, so the chalk ring lies on the floor in the scene and the legs standing on it hide the part behind them
+  (it was drawn over the feet on the overlay). From the gang's turn the rings faded to a faint line, because one level
+  of the smaller copies is chosen by the steepest direction; every texture is now filtered anisotropically and the
+  ring keeps its speckled line. `FrameFill.Mirror` turns every second copy of a repeated part over: the game's page
+  picture has soft blotches and repeated it showed a checkerboard of seams on a large page; mirrored, neighbours meet
+  where they match. Godot turns a region over when its rectangle has a negative width and draws it from the
+  rectangle's position on (a negative source width draws nothing; tried on Compatibility). `Canvas.Ascent` says how
+  far letters reach above their foot, so the game sets lines on the foot its drawings give. 100 pure and 174 Godot
+  tests.

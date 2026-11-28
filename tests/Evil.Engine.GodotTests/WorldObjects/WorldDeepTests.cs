@@ -192,6 +192,25 @@ internal static class WorldDeepTests
     }
 
     [Test]
+    public static void APictureWithClearPartsLetsTheFloorShowThrough()
+    {
+        Material decal = new Material(Color.White);
+        Check.Equal(Godot.BaseMaterial3D.TransparencyEnum.Disabled, decal.Native.Transparency, "solid by default, a picture's alpha left out");
+        decal.ClearParts = true;
+        Check.Equal(Godot.BaseMaterial3D.TransparencyEnum.Alpha, decal.Native.Transparency, "the picture's clear parts are left out");
+        decal.Color = Color.White;
+        Check.Equal(Godot.BaseMaterial3D.TransparencyEnum.Alpha, decal.Native.Transparency, "a solid colour keeps the clear parts");
+        decal.ClearParts = false;
+        Check.Equal(Godot.BaseMaterial3D.TransparencyEnum.Disabled, decal.Native.Transparency, "solid again");
+        decal.Color = Color.White.WithAlpha(0.45f);
+        Check.Equal(Godot.BaseMaterial3D.TransparencyEnum.Alpha, decal.Native.Transparency, "a see-through colour, as before");
+        decal.ClearParts = true;
+        decal.ClearParts = false;
+        Check.Equal(Godot.BaseMaterial3D.TransparencyEnum.Alpha, decal.Native.Transparency, "the colour still sees through without clear parts");
+        Check.Equal(Godot.BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic, decal.Native.TextureFilter, "a picture seen at a low angle, as on a floor, stays sharp");
+    }
+
+    [Test]
     public static void SelfOrAncestorFindsTheClickedShapeOrItsGroup()
     {
         Capsule pawn = new Capsule();

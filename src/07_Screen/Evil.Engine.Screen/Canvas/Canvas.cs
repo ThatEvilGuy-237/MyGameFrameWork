@@ -223,6 +223,8 @@ public sealed class Canvas : IGroupStack
     public Vector2 MeasureParagraph(string text, float size, float width, Font? font = null) =>
         _target.MeasureParagraph(text, Pixels(size), width, font, default(TextStyle));
 
+    public float Ascent(float size, Font? font = null) => _target.Ascent(Pixels(size), font ?? Font);
+
     public bool TextFits(string text, RectF box, float size, TextStyle style = default, Font? font = null)
     {
         TextStyle used = style.Checked("Canvas.TextFits");

@@ -39,6 +39,19 @@ internal static class FrameCutTests
     }
 
     [Test]
+    public static void MirroredPartsTurnEverySecondCopyOver()
+    {
+        FrameCut cut = new FrameCut(96f, 96f, new FrameBorders(24f), new RectF(0f, 0f, 168f, 96f), FrameFill.Mirror, FrameFill.Stretch);
+        List<FramePiece> top = TopRow(cut);
+        Check.Equal(5, top.Count, "two corners and three copies of the edge, as with Repeat");
+        Check.Equal(new FramePiece(new RectF(24f, 0f, 48f, 24f), new RectF(24f, 0f, 48f, 24f)), top[1], "the first copy as drawn");
+        Check.Equal(new FramePiece(new RectF(24f, 0f, 48f, 24f), new RectF(72f, 0f, 48f, 24f), true), top[2], "the second turned over, so its left side matches the first copy's right");
+        Check.Equal(new FramePiece(new RectF(24f, 0f, 24f, 24f), new RectF(120f, 0f, 24f, 24f)), top[3], "the third as drawn again, cut to what is left");
+        FrameCut tall = new FrameCut(96f, 96f, new FrameBorders(24f), new RectF(0f, 0f, 96f, 136f), FrameFill.Mirror, FrameFill.Stretch);
+        Check.Equal(new FramePiece(new RectF(0f, 32f, 24f, 40f), new RectF(0f, 72f, 24f, 40f), false, true), tall.Pieces[4], "a turned copy cut short keeps the end it shares with the copy before");
+    }
+
+    [Test]
     public static void AFrameSmallerThanItsBordersSquashesThem()
     {
         FrameCut cut = new FrameCut(96f, 96f, new FrameBorders(24f), new RectF(0f, 0f, 30f, 30f), FrameFill.Stretch, FrameFill.Stretch);

@@ -87,8 +87,28 @@ shape. A `Material` can also be shared on purpose: give ten pillars the same `st
 | `Glow`, `GlowStrength` | light the object gives off itself |
 | `Unshaded` | ignore lights (flat colour), good for board tiles and markers. The atmosphere's tone mapping still shifts it; for exactly the colour you gave, also set `Atmosphere.ToneMapping = ToneMapping.Linear` |
 | `Material.Matte`, `Shiny`, `Metal`, `Glowing` | ready-made starting points |
-
 | `Texture`, `TextureScale` | an image on the surface (see [[Content]]); scale above 1 tiles it |
+| `ClearParts` | the texture's clear parts are left out, so what lies under it shows through (a chalk ring on a floor, a decal); off by default, when a picture's alpha is ignored as before |
+
+A texture is filtered anisotropically (since 0.4.11): a picture seen at a low angle, such as a ring lying on the
+floor seen from a fight camera, keeps its thin lines instead of fading into its smaller copies.
+
+### A picture lying on the floor
+
+```csharp
+Material chalk = new Material(Color.White);
+chalk.Texture = Game.Content.Texture("ui/floor/chalk-ring.png");
+chalk.ClearParts = true;
+Floor ring = World.Add(new Floor(Vector2.One, Color.White));
+ring.Material = chalk;
+ring.CastsShadow = false;
+ring.Position = feet + new Vector3(0f, 0.008f, 0f);
+ring.Scale = new Vector3(1.3f, 1f, 1.3f);
+```
+
+Lift it a hair above the ground so the two never fight over the same depth, and let it throw no shadow. It is drawn
+after the solid things, so legs standing on it hide the part behind them, and it takes the shadows that fall on it
+as the ground does. `Color` with an alpha below 1 fades the whole picture (0.45 for a faint ring).
 
 ## Models
 
