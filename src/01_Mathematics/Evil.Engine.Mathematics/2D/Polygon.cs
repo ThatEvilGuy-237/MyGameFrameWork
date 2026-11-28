@@ -23,6 +23,8 @@ public sealed class Polygon
 
     public IReadOnlyList<Vector2> Points => _points;
 
+    internal ReadOnlySpan<Vector2> Corners => _points;
+
     public int Count => _points.Length;
 
     public RectF Bounds { get; }

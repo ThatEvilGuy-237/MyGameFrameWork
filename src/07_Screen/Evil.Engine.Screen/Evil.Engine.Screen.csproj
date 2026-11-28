@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\01_Mathematics\Evil.Engine.Mathematics\Evil.Engine.Mathematics.csproj" />
     <ProjectReference Include="..\..\02_Platform\Evil.Engine.Platform\Evil.Engine.Platform.csproj" />
+    <ProjectReference Include="..\..\03_World\Evil.Engine.World\Evil.Engine.World.csproj" />
   </ItemGroup>
 
 </Project>

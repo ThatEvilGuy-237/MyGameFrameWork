@@ -23,7 +23,15 @@
       "evil.engine.platform": {
         "type": "Project",
         "dependencies": {
-          "Evil.Engine.Core": "[0.2.0, )",
+          "Evil.Engine.Core": "[0.4.6, )",
+          "GodotSharp": "[4.7.2, )"
+        }
+      },
+      "evil.engine.world": {
+        "type": "Project",
+        "dependencies": {
+          "Evil.Engine.Mathematics": "[0.4.6, )",
+          "Evil.Engine.Platform": "[0.4.6, )",
           "GodotSharp": "[4.7.2, )"
         }
       }

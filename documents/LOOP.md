@@ -381,3 +381,15 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
 - 2026-11-19 R31: **A clip from a moment, and a clip held still (0.4.6).** In the turn-based game four heroes from
   one package breathed and blinked in step, and a fallen fighter swayed where it lay. `Clips.Play(name, from)`
   starts a clip some seconds in; `Clips.Hold(name, at)` shows one moment and stays there. 129 Godot tests.
+- 2026-11-28 R32: **Art on the overlay (0.4.7).** The turn-based game's owner wants its screens to have art and
+  style, not flat shapes; three art directions are drawn and all three need the same from the engine, which drew
+  only flat shapes and text, with stair-stepped circles. The canvas draws pictures (`DrawTexture`, whole or a part,
+  tint, opacity) and frames whose corners keep their size (`DrawFrame`, stretched or repeated); filled circles,
+  triangles and polygons get a soft edge one screen pixel wide that stays one pixel in scaled groups (Godot's own
+  smoothing blurred a scaled icon, measured); lines through many points and dashed lines; a `TextStyle` with
+  spacing, outline, bold and slant; sharp text in scaled groups; `TextFits`; `Fade` for a group; 2D multisampling as
+  `Graphics.OverlayEdges` (not on the Compatibility renderer); pictures through their mipmaps. Found on the way:
+  Godot's nine-patch left a line at every repeat once the picture had mipmaps, so the engine cuts frames itself.
+  `OrbitDemo --art` draws all of it in every check, and `scripts/edge-check.py` counts the blended pixels on the
+  smooth shapes. Left out: clipping, blend modes, shaders, gradients, and a true group opacity (each needs a second
+  canvas). 98 pure and 153 Godot tests. ![[overlay-art.png]]

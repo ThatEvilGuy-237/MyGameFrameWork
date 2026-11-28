@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Evil.Engine.Mathematics;
 
-public sealed class TransformStack
+public sealed class TransformStack : IGroupStack
 {
     private readonly Stack<Matrix3x2> _saved = new Stack<Matrix3x2>();
 

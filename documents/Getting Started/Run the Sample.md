@@ -37,7 +37,8 @@ parts, `Update` runs them in order, `Draw` paints the overlay.
 | `Hud/` | `ActionBar` (one button per action: layout, hover, drawing) and `Hud` (the panel and the compass) |
 | `Camera/` | `CameraControls`: the orbit camera's drift, Q/E, wheel zoom, right-drag |
 | `Audio/` | `DemoSounds` (loaded once) and `SoundCues`: a sound that plays later, like the hit landing after the hop |
-| `Options/` | the command-line switches the checks use, one class per flag (`--capture`, `--frame`, `--drive`, `--record-audio`) |
+| `Options/` | the command-line switches the checks use, one class per flag (`--capture`, `--frame`, `--drive`, `--record-audio`, `--art`) |
+| `Art/` | `ArtScene`, started with `--art`: one panel per kind of overlay drawing (pictures, frames, smooth and hard edges, lines, styled text, fading a group), with the pictures from `content/ui/` (made by `make_ui.py`) |
 
 ## On the server
 
@@ -53,8 +54,9 @@ parts, `Update` runs them in order, `Draw` paints the overlay.
 | Godot tests | every wrapper against real Godot nodes, headless; no Godot leaks at exit |
 | import | Godot imports the demo's models, textures, fonts and sounds |
 | frame 90 | the demo renders under xvfb, `documents/screenshots/orbit.png` is saved, no leaks |
+| the overlay's art | `--art` renders the art scene, `documents/screenshots/overlay-art.png` is saved, no errors or leaks; `scripts/edge-check.py` counts blended pixels where three hard (0.4.6) and three smooth (0.4.7) shapes cross a row, and fails if a smooth one has fewer than two |
 | driven run | real X11 keys and mouse: pause, find a pawn, select it, zoom, resize to 1024x640, Move, Attack, mute; every step logged; the recorded game audio is not silent; no leaks |
 
-Open the two screenshots after a green run. A green run with a wrong picture is not done.
+Open the three screenshots after a green run. A green run with a wrong picture is not done.
 
 ![[r10-audio.png]]

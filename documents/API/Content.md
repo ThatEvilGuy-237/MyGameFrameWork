@@ -24,7 +24,7 @@ _title = Game.Content.Font("fonts/Lato-Bold.ttf");
 |---|---|---|
 | `Model(path)` | a new `Model` each call (see [[World]]) | `.glb`, `.gltf` |
 | `Character(path)` | a new `CharacterModel` each call (see [[Characters]]) | a folder with `character.json` |
-| `Texture(path)` | a shared `Texture`, loaded once | `.png`, `.jpg`, `.webp`, ... |
+| `Texture(path)` | a shared `Texture`, loaded once, for a material or the overlay (`canvas.DrawTexture`, `canvas.DrawFrame`, see [[Screen]]) | `.png`, `.jpg`, `.webp`, ... |
 | `Font(path)` | a shared `Font`, loaded once (see [[Screen]]) | `.ttf`, `.otf` |
 | `Sound(path)` | a shared `Sound`, loaded once (see [[Audio]]) | `.wav`, `.ogg` |
 
@@ -43,12 +43,25 @@ it looked: `Content: 'models/nope.glb' was not found (looked at /games/x/models/
 > first, and the `*.import` files next to each asset are committed. On the PC, opening the project in the
 > editor does the same.
 
+## Pictures for the overlay
+
+Import pictures that the overlay shows smaller than they were made with mipmaps, so they stay clean: in the
+picture's `.import` file (or the project's `importer_defaults`) set `mipmaps/generate=true` and keep
+`compress/mode=0` (lossless; compression smears fine lines). The overlay always draws through mipmaps when a picture
+has them. A picture read straight from a file has none: it shows, but flickers when shrunk a lot.
+
+```csharp
+Texture frame = Game.Content.Texture("ui/frame.png");
+canvas.DrawFrame(frame, new FrameBorders(24f), panel);
+```
+
 ## Making the demo's content
 
 | File | Made by |
 |---|---|
 | `content/models/tower.glb` | `blender -b --factory-startup --python content/models/make_tower.py -- tower.glb` (Blender 5.2.3 on the server); parts Base, Body, Rampart, Roof, Pole, Flag |
 | `content/textures/tiles.png` | `python3 content/textures/make_tiles.py tiles.png` |
+| `content/ui/emblem.png`, `content/ui/frame.png` | `python3 content/ui/make_ui.py emblem emblem.png` and `... frame frame.png`; imported with mipmaps |
 | `content/fonts/Lato-Bold.ttf` | Lato by Łukasz Dziedzic, SIL Open Font License 1.1 (`OFL.txt` beside it) |
 
 ![[r8-models.png]]

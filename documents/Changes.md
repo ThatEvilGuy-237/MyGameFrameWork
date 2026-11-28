@@ -1,12 +1,39 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.7 (November 2026)
+
+Art on the overlay. Every call of 0.4.6 is still there and does what it did; a game built for 0.4.6 builds unchanged.
+
+**New**
+
+| What | Where |
+|---|---|
+| `canvas.DrawTexture(texture, target, tint, opacity)` and `DrawTexture(texture, source, target, tint, opacity)`: a picture, or a part of one, into a rectangle | [[Screen]] |
+| `canvas.DrawFrame(texture, borders, target, edges, middle, tint, opacity)` with `FrameBorders` and `FrameFill` (`Stretch`, `Repeat`, `RepeatWhole`): a frame whose corners keep their size | [[Screen]] |
+| `canvas.DrawLine(points, color, thickness)`: one line through many points; `canvas.DrawDashedLine(from, to, color, thickness, dash)` | [[Screen]] |
+| `TextStyle` (`Spacing`, `Outline`, `OutlineColor`, `Bold`, `Slant`) for `DrawText`, `DrawParagraph`, `MeasureText`; `canvas.TextFits(text, box, size, style, font)` | [[Screen]] |
+| `canvas.Fade(opacity)` and `canvas.Opacity`: everything drawn after it in the group, at that opacity | [[Screen]] |
+| `canvas.SmoothEdges`: `false` draws filled shapes hard-edged, as before | [[Screen]] |
+| `Game.Graphics.OverlayEdges` and `GraphicsSettings(..., OverlayEdges)`: 2D multisampling (Forward+ and Mobile only) | [[Screen]] |
+
+**Changed behaviour**
+
+| What | Before (0.4.6) | Now |
+|---|---|---|
+| `FillCircle`, `FillTriangle`, `FillPolygon` | stair-stepped edges | a smooth edge one screen pixel wide, also inside scaled groups |
+| text inside a group that scales it | stretched, soft | drawn for its size, sharp |
+| pictures on the overlay shown smaller | (no pictures) | drawn through their mipmaps |
+
+The shapes cover the same area as before; their edge is now half a pixel in and half a pixel out instead of a
+step. `canvas.SmoothEdges = false` gives the old edge back.
 
 ## 0.4.6 (November 2026)
 
