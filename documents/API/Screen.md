@@ -165,8 +165,8 @@ canvas.DrawText("Attack", button, 18f, Color.White, TextAlign.Center, new TextSt
 | Member | What |
 |---|---|
 | `Spacing` | extra pixels between letters (negative is tighter), 0 by default |
-| `Outline` | how far an outline reaches out round each letter, in pixels; 0 is none |
-| `OutlineColor` | its colour, black unless given; a light colour at part opacity reads as a halo |
+| `Outline` | how far an outline reaches out round each letter, in pixels; 0 is none (up to 0.4.11 it reached half that) |
+| `OutlineColor` | its colour, black unless given; a light colour at part opacity reads as a halo, darker where the outlines of two letters overlap (each letter's outline is drawn on its own) |
 | `Bold` | thicker letters, made from the font (Godot's embolden) |
 | `Slant` | letters leaning right, made from the font (about 11 degrees) |
 
