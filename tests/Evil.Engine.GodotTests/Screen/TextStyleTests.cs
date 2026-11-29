@@ -16,7 +16,7 @@ internal static class TextStyleTests
         Check.Equal(title, target.Texts[0].Look.Style, "spacing, outline, outline colour and bold");
         Check.True(target.Texts[1].Look.Style.Slant, "slanted");
         Check.Equal(Color.Black, target.Texts[2].Look.Style.OutlineColor ?? Color.Transparent, "an outline is black unless a colour is given");
-        Check.Equal(4, title.OutlineSize, "Godot's outline is as wide as both sides together");
+        Check.Equal(8, title.OutlineSize, "Godot's outline stroke reaches a quarter of its size, so 2 pixels out is 8");
         canvas.DrawText("plain", new Vector2(0f, 0f), 16f, Color.White);
         Check.Equal(default(TextStyle), target.Texts[3].Look.Style, "the old calls stay plain");
     }

@@ -6,12 +6,13 @@ public readonly record struct TextStyle(int Spacing = 0, float Outline = 0f, Col
 {
     internal const float BoldAmount = 0.6f;
     internal const float SlantAmount = 0.2f;
+    internal const float GodotOutlineShare = 4f;
 
     internal bool ChangesLetters => Spacing != 0 || Bold || Slant;
 
     internal bool HasOutline => Outline > 0f;
 
-    internal int OutlineSize => (int)MathF.Round(Outline * 2f);
+    internal int OutlineSize => (int)MathF.Round(Outline * GodotOutlineShare);
 
     internal TextStyle Checked(string call)
     {

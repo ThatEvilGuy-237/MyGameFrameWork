@@ -448,3 +448,10 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   rectangle's position on (a negative source width draws nothing; tried on Compatibility). `Canvas.Ascent` says how
   far letters reach above their foot, so the game sets lines on the foot its drawings give. 100 pure and 174 Godot
   tests.
+- 2026-11-29 R37: **The text outline reaches as far as it says (0.4.12).** For the turn-based game's floating numbers
+  (its `doc/art/ui/build.md` section 5.5: "a Page outline 3 wide"). `TextStyle.Outline` promised the pixels the
+  outline reaches round each letter, but Godot's outline size is a stroke that reaches a quarter of it, and the engine
+  gave it twice the reach: the art frame's `Outline: 3f` showed 1.5 pixels, the game's numbers 2 of 4.5. Godot now
+  gets four times the reach; the art frame's `Outlined` measures 3 pixels. Its words are twice as thick as before, and
+  the see-through `Halo` shows where two letters' outlines overlap (each letter's outline is drawn on its own).
+  100 pure and 174 Godot tests.
