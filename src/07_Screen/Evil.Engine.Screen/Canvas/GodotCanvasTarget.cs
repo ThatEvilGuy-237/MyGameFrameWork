@@ -11,34 +11,65 @@ namespace Evil.Engine.Screen;
 internal sealed class GodotCanvasTarget(CanvasItem item) : ICanvasTarget
 {
     private readonly StyledFonts _fonts = new StyledFonts();
+    private readonly SheetChain _sheets = new SheetChain(item);
 
     public float PixelScale => item.IsInsideTree() ? MathF.Max(1f, item.GetViewportTransform().X.Length()) : 1f;
 
     public int StyledFontCount => _fonts.Count;
 
+    public int SheetCount => _sheets.Count;
+
+    public int TextSheetsShown => _sheets.TextSheetsShown;
+
+    public void StartFrame() => _sheets.StartFrame();
+
     public void SetTransform(Matrix3x2 matrix) =>
-        item.DrawSetTransformMatrix(new Godot.Transform2D(
+        _sheets.SetTransform(new Godot.Transform2D(
             new Godot.Vector2(matrix.M11, matrix.M12),
             new Godot.Vector2(matrix.M21, matrix.M22),
             new Godot.Vector2(matrix.M31, matrix.M32)));
 
-    public void Rect(RectF rect, Color color, bool filled, float thickness) =>
-        item.DrawRect(ToGodot(rect), color.ToGodot(), filled, filled ? -1f : thickness, true);
+    public void Rect(RectF rect, Color color, bool filled, float thickness)
+    {
+        Rect2 area = ToGodot(rect).Abs();
+        Godot.Color ink = color.ToGodot();
+        if (filled)
+        {
+            RenderingServer.CanvasItemAddRect(_sheets.Current, area, ink, true);
+        }
+        else if (thickness >= area.Size.X || thickness >= area.Size.Y)
+        {
+            RenderingServer.CanvasItemAddRect(_sheets.Current, area.Grow(0.5f * thickness), ink, true);
+        }
+        else
+        {
+            RenderingServer.CanvasItemAddPolyline(_sheets.Current, Corners(area), OneColor(color), thickness, true);
+        }
+    }
 
     public void Line(Vector2 from, Vector2 to, Color color, float thickness) =>
-        item.DrawLine(from.ToGodot(), to.ToGodot(), color.ToGodot(), thickness, true);
+        RenderingServer.CanvasItemAddLine(_sheets.Current, from.ToGodot(), to.ToGodot(), color.ToGodot(), thickness, true);
 
     public void Lines(IReadOnlyList<Vector2> points, Color color, float thickness) =>
-        item.DrawPolyline(ToGodot(points), color.ToGodot(), thickness, true);
+        RenderingServer.CanvasItemAddPolyline(_sheets.Current, ToGodot(points), OneColor(color), thickness, true);
 
-    public void Dashes(Vector2 from, Vector2 to, Color color, float thickness, float dash) =>
-        item.DrawDashedLine(from.ToGodot(), to.ToGodot(), color.ToGodot(), thickness, dash, true, true);
+    public void Dashes(Vector2 from, Vector2 to, Color color, float thickness, float dash)
+    {
+        DashedLine line = new DashedLine(from.ToGodot(), to.ToGodot(), dash);
+        if (line.IsOneDash)
+        {
+            Line(from, to, color, thickness);
+            return;
+        }
+
+        RenderingServer.CanvasItemAddMultiline(_sheets.Current, line.Points(), OneColor(color), thickness, true);
+    }
 
     public void Circle(Vector2 center, float radius, Color color) =>
-        item.DrawCircle(center.ToGodot(), radius, color.ToGodot());
+        RenderingServer.CanvasItemAddCircle(_sheets.Current, center.ToGodot(), radius, color.ToGodot());
 
     public void Polygon(ReadOnlySpan<Vector2> points, Color color) =>
-        item.DrawColoredPolygon(ToGodot(points.ToArray()), color.ToGodot());
+        RenderingServer.CanvasItemAddPolygon(_sheets.Current, ToGodot(points.ToArray()), OneColor(color));
 
     public void SoftShape(SoftEdge shape, Color color)
     {
@@ -50,11 +81,11 @@ internal sealed class GodotCanvasTarget(CanvasItem item) : ICanvasTarget
             colors[i] = i < shape.Count ? solid : clear;
         }
 
-        RenderingServer.CanvasItemAddTriangleArray(item.GetCanvasItem(), shape.Triangles, ToGodot(shape.Points), colors);
+        RenderingServer.CanvasItemAddTriangleArray(_sheets.Current, shape.Triangles, ToGodot(shape.Points), colors);
     }
 
     public void Texture(Texture texture, RectF source, RectF target, Color tint) =>
-        item.DrawTextureRectRegion(texture.Native, ToGodot(target), ToGodot(source), tint.ToGodot());
+        texture.Native.DrawRectRegion(_sheets.Current, ToGodot(target), ToGodot(source), tint.ToGodot());
 
     public void Frame(Texture texture, FrameBorders borders, RectF target, FrameFill edges, FrameFill middle, Color tint)
     {
@@ -62,7 +93,7 @@ internal sealed class GodotCanvasTarget(CanvasItem item) : ICanvasTarget
         FrameCut cut = new FrameCut(texture.Width, texture.Height, borders, target, edges, middle);
         foreach (FramePiece piece in cut.Pieces)
         {
-            item.DrawTextureRectRegion(texture.Native, Turned(piece), ToGodot(piece.Source), modulate);
+            texture.Native.DrawRectRegion(_sheets.Current, Turned(piece), ToGodot(piece.Source), modulate);
         }
     }
 
@@ -70,24 +101,26 @@ internal sealed class GodotCanvasTarget(CanvasItem item) : ICanvasTarget
     {
         Godot.Font font = _fonts.For(look.Font, look.Style);
         float oversampling = Oversampling(look.Scale);
+        TextInk ink = _sheets.Ink(color.ToGodot(), OutlineColor(look.Style), look.Style.HasOutline);
         if (look.Style.HasOutline)
         {
-            item.DrawStringOutline(font, baseline.ToGodot(), text, ToGodot(align), width, size, look.Style.OutlineSize, OutlineColor(look.Style), oversampling: oversampling);
+            font.DrawStringOutline(ink.Sheet, baseline.ToGodot(), text, ToGodot(align), width, size, look.Style.OutlineSize, ink.Outline, oversampling: oversampling);
         }
 
-        item.DrawString(font, baseline.ToGodot(), text, ToGodot(align), width, size, color.ToGodot(), oversampling: oversampling);
+        font.DrawString(ink.Sheet, baseline.ToGodot(), text, ToGodot(align), width, size, ink.Letters, oversampling: oversampling);
     }
 
     public void Paragraph(string text, Vector2 baseline, int size, Color color, float width, TextLook look)
     {
         Godot.Font font = _fonts.For(look.Font, look.Style);
         float oversampling = Oversampling(look.Scale);
+        TextInk ink = _sheets.Ink(color.ToGodot(), OutlineColor(look.Style), look.Style.HasOutline);
         if (look.Style.HasOutline)
         {
-            item.DrawMultilineStringOutline(font, baseline.ToGodot(), text, HorizontalAlignment.Left, width, size, -1, look.Style.OutlineSize, OutlineColor(look.Style), oversampling: oversampling);
+            font.DrawMultilineStringOutline(ink.Sheet, baseline.ToGodot(), text, HorizontalAlignment.Left, width, size, -1, look.Style.OutlineSize, ink.Outline, oversampling: oversampling);
         }
 
-        item.DrawMultilineString(font, baseline.ToGodot(), text, HorizontalAlignment.Left, width, size, -1, color.ToGodot(), oversampling: oversampling);
+        font.DrawMultilineString(ink.Sheet, baseline.ToGodot(), text, HorizontalAlignment.Left, width, size, -1, ink.Letters, oversampling: oversampling);
     }
 
     public Vector2 Measure(string text, int size, Font? font, TextStyle style) =>
@@ -98,7 +131,11 @@ internal sealed class GodotCanvasTarget(CanvasItem item) : ICanvasTarget
 
     public float Ascent(int size, Font? font) => _fonts.For(font, default).GetAscent(size);
 
-    public void Close() => _fonts.Close();
+    public void Close()
+    {
+        _fonts.Close();
+        _sheets.Close();
+    }
 
     private static Godot.Color OutlineColor(TextStyle style) => (style.OutlineColor ?? Color.Black).ToGodot();
 
@@ -125,6 +162,15 @@ internal sealed class GodotCanvasTarget(CanvasItem item) : ICanvasTarget
     }
 
     private static Rect2 ToGodot(RectF rect) => new Rect2(rect.X, rect.Y, rect.Width, rect.Height);
+
+    private static Godot.Color[] OneColor(Color color)
+    {
+        Godot.Color[] colors = [color.ToGodot()];
+        return colors;
+    }
+
+    private static Godot.Vector2[] Corners(Rect2 area) =>
+        [area.Position, area.Position + new Godot.Vector2(area.Size.X, 0f), area.End, area.Position + new Godot.Vector2(0f, area.Size.Y), area.Position];
 
     private static Rect2 Turned(FramePiece piece)
     {

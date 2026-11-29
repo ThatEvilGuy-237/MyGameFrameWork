@@ -148,8 +148,10 @@ pixel inside its outline, which left a thin line where two parts met; fixed in 0
 ![[overlay-art.png]]
 
 The engine's own picture of all of it (`OrbitDemo --art`, made by every `scripts/check.sh`): pictures, a frame at
-three sizes and repeated, the same shapes hard (0.4.6) and smooth (0.4.8, with parts that meet), a dashed line and a line through 24
-points, styled text, a card faded three ways.
+three sizes, repeated and mirrored (the wood's grain turns into chevrons where every second copy is turned over), the
+same shapes hard (0.4.6) and smooth (0.4.8, with parts that meet), a dashed line and a line through 24
+points, styled text with a faded pair (`12` plain and outlined at 0.5), a card faded three ways. `edge-check.py` and
+`text-fade-check.py` measure it.
 
 ## Text style
 
@@ -166,9 +168,12 @@ canvas.DrawText("Attack", button, 18f, Color.White, TextAlign.Center, new TextSt
 |---|---|
 | `Spacing` | extra pixels between letters (negative is tighter), 0 by default |
 | `Outline` | how far an outline reaches out round each letter, in pixels; 0 is none (up to 0.4.11 it reached half that) |
-| `OutlineColor` | its colour, black unless given; a light colour at part opacity reads as a halo, darker where the outlines of two letters overlap (each letter's outline is drawn on its own) |
+| `OutlineColor` | its colour, black unless given; a light colour at part opacity reads as a halo, even all round (up to 0.4.12 each letter's outline was drawn on its own, so the band was stronger where two letters' outlines overlapped) |
 | `Bold` | thicker letters, made from the font (Godot's embolden) |
 | `Slant` | letters leaning right, made from the font (about 11 degrees) |
+
+The outline lies only outside the letters, and outlined text that is see-through in any way (a faded group, a
+letter colour or an outline colour with alpha) is drawn as one picture: see "Fading a group".
 
 Bold and slant work on any font, the built-in one too; a font with a real bold or italic file looks better, through
 `Game.Content.Font`. `default(TextStyle)` is plain, and the calls without a style are the plain ones.
@@ -205,9 +210,20 @@ using (canvas.Group())
 }
 ```
 
-Each part is faded on its own, so where two faded parts overlap the one below shows through the one above. Fading a
-finished card as one flat picture would need a second Godot canvas for the group (a `CanvasGroup`), and the
-overlay is one canvas by design ([[Decisions]] 74), so it is left out.
+Each part is faded on its own, so where two faded parts overlap the one below shows through the one above (the
+frame shows through the faded emblem and its number). Fading a finished card as one flat picture is left out
+([[Decisions]] 74).
+
+**Outlined text fades as one** (since 0.4.13). Godot draws each letter's outline on its own, half of its width
+under the letter. Faded part by part, the outline showed through the faded letters and was stronger where the
+outlines of two letters met (the turn-based game's floating numbers, the art frame's `Halo`). So outlined text that
+is see-through in any way, by `Fade`, by its colour's alpha or by its outline colour's alpha, is drawn on a sheet of
+its own: Godot draws its outline and its letters there in full, and the sheet is laid on the overlay once, with the
+letters' colour where the letters are and the outline's colour only around them, both at their opacity
+([[Decisions]] 92). Measured on the art frame's `Fade 0.5` pair on Mobile, Forward+ and Compatibility: inside the
+letters the outlined `12` is the plain `12` at 0.5 within 1 of 255, and no pixel of its outline is brighter than one
+outline at 0.5. Opaque outlined text, and text without an outline, are drawn as before. Each see-through outlined
+text costs Godot one more pass: the sheet is drawn aside and then laid on.
 
 > [!tip] Clicks on the overlay first
 > Test the mouse against your button rectangles before picking in 3D, so a click on "Attack" never also selects

@@ -441,8 +441,8 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   game's screen art (its `doc/art/ui/build.md`, "fix the feet part"). `Material.ClearParts` leaves a texture's clear
   parts out, so the chalk ring lies on the floor in the scene and the legs standing on it hide the part behind them
   (it was drawn over the feet on the overlay). From the gang's turn the rings faded to a faint line, because one level
-  of the smaller copies is chosen by the steepest direction; every texture is now filtered anisotropically and the
-  ring keeps its speckled line. `FrameFill.Mirror` turns every second copy of a repeated part over: the game's page
+  of the smaller copies is chosen by the steepest direction; the texture of every `Material` (shapes and model parts
+  painted with one) is now filtered anisotropically and the ring keeps its speckled line. `FrameFill.Mirror` turns every second copy of a repeated part over: the game's page
   picture has soft blotches and repeated it showed a checkerboard of seams on a large page; mirrored, neighbours meet
   where they match. Godot turns a region over when its rectangle has a negative width and draws it from the
   rectangle's position on (a negative source width draws nothing; tried on Compatibility). `Canvas.Ascent` says how
@@ -455,3 +455,24 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   gets four times the reach; the art frame's `Outlined` measures 3 pixels. Its words are twice as thick as before, and
   the see-through `Halo` shows where two letters' outlines overlap (each letter's outline is drawn on its own).
   100 pure and 174 Godot tests.
+- 2026-11-29 R38: **Outlined text fades as one (0.4.13).** The review of 0.4.11 and 0.4.12: Godot draws each
+  letter's outline on its own, half of it under the letter, so the art frame's see-through `Halo` was stronger where
+  two letters' outlines met (#9C8651 for one, #D0AC62 for two) and the turn-based game's floating numbers showed
+  their cream outline through the faded red digits. Outlined text that is see-through in any way is now drawn on a
+  sheet of its own, a Godot canvas group, and laid on once by a shader that colours the letters where the letters
+  are and the outline only around them ([[Decisions]] 92). Godot's own group shader would fade a word with an
+  opaque outline, but a see-through outline needs a group inside the group, which Godot does not draw (a grey box,
+  tried on both renderers), so the outline goes onto the sheet in pure red and the letters in pure green. A canvas
+  item's children come after its own commands, so the overlay now draws everything through the `RenderingServer`,
+  onto a new item after each sheet, in call order; the art frame came out the same pixel for pixel except the
+  `Halo`. `text-fade-check.py` measures the art frame's new `Fade 0.5` pair (`12` plain and outlined): inside the
+  letters the two differ by at most 1 of 255 and no outline pixel is brighter than one outline, on Compatibility,
+  Mobile and Forward+ on the card, in a window scaled to 1080p and with the overlay's multisampling; drawn the 0.4.12
+  way it fails (54 of 255 inside, 20 bright pixels where `1` and `2` meet, 276 in the `Halo`). A drawing pass for
+  the Godot tests ([[Decisions]] 93): `[Draws]` tests run with the Compatibility renderer and read the picture;
+  the outline reaches 3.00 pixels for `Outline: 3f` and 6.00 in a group scaled twice. The art frame has a mirrored
+  frame. The review's documents points: [[World]] says a see-through material throws no shadow whatever
+  `CastsShadow` says (measured on Mobile and Compatibility), writes no depth and is drawn after the solid things,
+  farthest centre first; the anisotropic filter is on every `Material`'s texture, not every texture (also in
+  [[Decisions]] 89 and R36 above). check.sh also fails on Godot's "RIDs were leaked" warning now. 100 pure, 176 Godot
+  and 3 drawing tests. ![[overlay-art.png]]

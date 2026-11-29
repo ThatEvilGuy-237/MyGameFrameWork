@@ -1,12 +1,35 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.13 (November 2026)
+
+From the review of 0.4.11 and 0.4.12. A game built for 0.4.12 builds unchanged.
+
+**Changed behaviour**
+
+| What | Before (0.4.12) | Now |
+|---|---|---|
+| outlined text that is see-through: faded with `Fade`, or with a letter or outline colour below alpha 1 | each letter's outline drawn and faded on its own: the outline showed through faded letters and was stronger where two letters' outlines met | drawn as one picture and laid on once ([[Screen]], "Fading a group"): the letters' colour inside the letters, the outline's colour only round them, an even band. Floating numbers that fade out keep clean digits; a see-through letter colour shows what is under the text, not the outline. Each such text costs Godot one more pass |
+| how the overlay is drawn | Godot's `CanvasItem` draw calls on one node | the same calls through Godot's `RenderingServer`, onto the node's own canvas item and, after see-through outlined text, onto further items in call order. The art frame is the same pixel for pixel apart from that text |
+
+**Fixed in the documents**
+
+| What | Where |
+|---|---|
+| a see-through material (`ClearParts`, or a `Color` with alpha) throws no shadow whatever `CastsShadow` says, writes no depth, and is drawn after the solid things, farthest centre first, so pictures lying on each other round one centre are ordered by their lift | [[World]] |
+| the anisotropic filter of 0.4.11 is on the texture of every `Material`, not on every texture | [[World]], [[Decisions]] 89 |
+| overlapping outlines were "darker" in the text style table; they were stronger (lighter on a dark panel), and are gone now | [[Screen]] |
+
+**Checks**: tests that read Godot's picture run in a pass of their own (`[Draws]`, [[Testing]]): how far an outline
+reaches, a faded outlined word as one picture. The art frame has a mirrored frame and a faded pair that
+`scripts/text-fade-check.py` measures.
 
 ## 0.4.12 (November 2026)
 
@@ -34,7 +57,7 @@ Three small things the turn-based game's screen art needs. A game built for 0.4.
 
 | What | Before (0.4.10) | Now |
 |---|---|---|
-| filtering of a texture on a surface | with its smaller copies, the same in every direction, so a thin line seen at a low angle faded | anisotropic (Godot's level, 4x by default): a ring lying on the floor keeps its line from a fight camera |
+| filtering of the texture of a `Material` (shapes and model parts painted with one) | with its smaller copies, the same in every direction, so a thin line seen at a low angle faded | anisotropic (Godot's level, 4x by default): a ring lying on the floor keeps its line from a fight camera. A model's own materials, the characters' pictures and the overlay keep their own filtering |
 
 ## 0.4.10 (November 2026)
 

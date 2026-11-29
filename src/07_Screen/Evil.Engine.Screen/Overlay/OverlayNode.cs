@@ -16,7 +16,11 @@ internal sealed partial class OverlayNode : Node2D
 
     public ICanvasTarget Target => _target;
 
-    public override void _Draw() => Painter?.Paint(_target);
+    public override void _Draw()
+    {
+        _target.StartFrame();
+        Painter?.Paint(_target);
+    }
 
     public override void _ExitTree() => _target.Close();
 }

@@ -2,6 +2,8 @@ namespace Evil.Engine.GodotTests;
 
 public partial class Runner : Godot.Node
 {
+    private const string DrawingPass = "--drawing";
+
     private int _code = 2;
     private int _framesAfterTests;
 
@@ -10,8 +12,10 @@ public partial class Runner : Godot.Node
         try
         {
             Stage.Host = this;
-            string[] arguments = Godot.OS.GetCmdlineUserArgs();
-            _code = new TestRunner(typeof(Runner).Assembly, "Godot tests").Run(arguments.Length > 0 ? arguments[0] : null);
+            List<string> arguments = new List<string>(Godot.OS.GetCmdlineUserArgs());
+            bool drawing = arguments.Remove(DrawingPass);
+            TestRunner runner = new TestRunner(typeof(Runner).Assembly, drawing ? "Godot drawing tests" : "Godot tests", drawing);
+            _code = runner.Run(arguments.Count > 0 ? arguments[0] : null);
         }
         catch (Exception error)
         {

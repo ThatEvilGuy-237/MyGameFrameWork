@@ -12,6 +12,7 @@ No test framework package, so nothing waits on the package approval list.
 |---|---|---|---|
 | `tests/Evil.Engine.Tests` | plain .NET | Core and Mathematics (no Godot) | `dotnet tests/Evil.Engine.Tests/bin/Debug/net10.0/Evil.Engine.Tests.dll [filter]` |
 | `tests/Evil.Engine.GodotTests` | inside Godot, headless | every wrapper against real Godot nodes: world objects, shapes, camera, sun, scene worlds, builder | `bash scripts/godot.sh --headless tests/Evil.Engine.GodotTests -- [filter]` |
+| the same project, drawing pass | inside Godot under xvfb, Compatibility renderer | what rests on Godot's drawing, read back from the picture: how far a text outline reaches, a faded outlined word as one picture | `bash scripts/godot.sh tests/Evil.Engine.GodotTests -- --drawing [filter]` |
 
 The Godot suite is a small Godot project. Its main node runs every test, prints `pass` / `FAIL` lines and quits
 with exit code 0 (all passed), 1 (a test failed) or 2 (the runner broke). A planted failing test was checked to
@@ -23,6 +24,14 @@ under it, so no test builds its own camera. The Godot suite sits in folders by l
 `Lighting`, `Input`, `Screen`, `Motion`, `Audio`, `Content`, `Hosting`, `Scenes`, `Maths`), and each helper is its
 own type: `RecordingTarget` (a canvas target that records what was drawn as `DrawnText`, `DrawnShape`, `DrawnPicture`, `DrawnFrame` and the colours), `TestPicture` (a small picture made in memory, freed after the test), `MapAndBattle` (two
 scenes on a stack with their hooks logged), `EmptyScene`, `ProbeScene`, `SkyScene`.
+
+A test marked `[Test, Draws]` reads what Godot drew. The headless pass leaves it out (there is no renderer) and the
+drawing pass runs only those. `RenderedCanvas` gives it a `Canvas` on a node inside a `SubViewport`; `Render()` draws
+the viewport at once with `RenderingServer.ForceDraw` and returns its picture, so the test reads pixels without
+waiting for a frame. `TextPictureTests` measures an outline's reach as the lit width of a stem across one row
+(3.00 pixels for `Outline: 3f`, 6.00 in a group scaled twice), and compares a faded outlined word with a faded plain
+one pixel by pixel. Each was seen to fail with its fault planted: the outline of 0.4.11 (1.5 pixels), outlined text
+drawn as in 0.4.12 (53.5 of 255 off inside the letters), a sheet that forgets its group's move.
 
 A test that expects a call to fail names it: `void ZoomToNothing() => orbit.Zoom(0f);` then
 `Check.Throws<ArgumentOutOfRangeException>(ZoomToNothing, "factor above 0");`, never an anonymous `() =>`.
@@ -100,9 +109,10 @@ our own properties was wrong (a 3-point star with fat arms is convex).
 | build | any warning, including IDE0008 (`var`) |
 | pure suite | a test fails |
 | Godot suite | a test fails, or Godot reports a leaked object at exit |
+| Godot drawing tests | a `[Draws]` test fails, or the pass reports an error or a leaked object |
 | import | Godot cannot import the demo's content |
 | frame 90 | no frame is captured, or the demo leaks at exit |
-| the overlay's art | the art scene (`OrbitDemo --art`) reports an error or leaks, no frame is captured, a smooth shape has fewer than two blended pixels where its edge crosses a row, or a line shows where parts of one colour meet (`scripts/edge-check.py`) |
+| the overlay's art | the art scene (`OrbitDemo --art`) reports an error or leaks, no frame is captured, a smooth shape has fewer than two blended pixels where its edge crosses a row, or a line shows where parts of one colour meet (`scripts/edge-check.py`), or outlined text does not fade as one: the outlined `12` at 0.5 differs from the plain `12` at 0.5 inside its letters by more than 1 of 255, or a pixel of its outline or of the `Halo`'s is brighter than one outline (`scripts/text-fade-check.py`) |
 | character shading | (when the Postman package is there) the shading scene reports an error or leaks, or the face's tones do not match the package for a shading (`scripts/shading-check.py`) |
 | driven run | a step of `scripts/drive-orbit.sh` is not seen in the demo's log, the recorded game audio is silent (`scripts/audio-level.py`), or the demo leaks |
 

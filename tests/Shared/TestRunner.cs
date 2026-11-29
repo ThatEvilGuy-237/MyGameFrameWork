@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace Evil.Engine.Testing;
 
-internal sealed class TestRunner(Assembly assembly, string suite)
+internal sealed class TestRunner(Assembly assembly, string suite, bool drawing = false)
 {
     private const BindingFlags Statics = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
 
@@ -58,18 +58,18 @@ internal sealed class TestRunner(Assembly assembly, string suite)
         return found;
     }
 
-    private static List<TestCase> TestsIn(Type type)
+    private List<TestCase> TestsIn(Type type)
     {
         List<TestCase> tests = new List<TestCase>();
         foreach (MethodInfo method in type.GetMethods(Statics))
         {
-            if (method.GetCustomAttribute<TestAttribute>() is not null)
+            if (method.GetCustomAttribute<TestAttribute>() is not null && method.IsDefined(typeof(DrawsAttribute)) == drawing)
             {
                 tests.Add(new MethodTest(method));
             }
         }
 
-        if (!type.IsAbstract && type.IsSubclassOf(typeof(TestCase)) && type.GetConstructor(Type.EmptyTypes) is not null)
+        if (!drawing && !type.IsAbstract && type.IsSubclassOf(typeof(TestCase)) && type.GetConstructor(Type.EmptyTypes) is not null)
         {
             tests.Add((TestCase)Activator.CreateInstance(type)!);
         }

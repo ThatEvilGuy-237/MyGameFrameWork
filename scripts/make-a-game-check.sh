@@ -73,8 +73,8 @@ echo "the template refuses var, new() and initializer blocks"
 
 bash scripts/godot.sh --headless "$game" --import > "$work/import.log" 2>&1 || { tail -20 "$work/import.log"; exit 1; }
 xvfb-run -a -s "-screen 0 1600x900x24" bash "$repo/scripts/make-a-game-check.sh" --run "$game" "$work" || { tail -20 "$work/run.log"; exit 1; }
-if grep -qE "ERROR|Exception|leaked at exit|still in use at exit" "$work/run.log"; then
-  grep -E "ERROR|Exception|leaked at exit|still in use at exit" "$work/run.log" >&2
+if grep -qE "ERROR|Exception|leaked at exit|were leaked|still in use at exit" "$work/run.log"; then
+  grep -E "ERROR|Exception|leaked at exit|were leaked|still in use at exit" "$work/run.log" >&2
   echo "the game reported errors or leaks" >&2
   exit 1
 fi

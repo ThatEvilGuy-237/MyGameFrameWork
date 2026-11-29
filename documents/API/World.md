@@ -82,16 +82,33 @@ shape. A `Material` can also be shared on purpose: give ten pillars the same `st
 
 | Member | What |
 |---|---|
-| `Color` | base colour; an alpha below 1 makes it see-through |
+| `Color` | base colour; an alpha below 1 makes it see-through (see "See-through materials" below) |
 | `Roughness`, `Metallic` | 0 to 1 |
 | `Glow`, `GlowStrength` | light the object gives off itself |
 | `Unshaded` | ignore lights (flat colour), good for board tiles and markers. The atmosphere's tone mapping still shifts it; for exactly the colour you gave, also set `Atmosphere.ToneMapping = ToneMapping.Linear` |
 | `Material.Matte`, `Shiny`, `Metal`, `Glowing` | ready-made starting points |
 | `Texture`, `TextureScale` | an image on the surface (see [[Content]]); scale above 1 tiles it |
-| `ClearParts` | the texture's clear parts are left out, so what lies under it shows through (a chalk ring on a floor, a decal); off by default, when a picture's alpha is ignored as before |
+| `ClearParts` | the texture's clear parts are left out, so what lies under it shows through (a chalk ring on a floor); off by default, when a picture's alpha is ignored as before. It makes the material see-through, as a `Color` with alpha does (below) |
 
-A texture is filtered anisotropically (since 0.4.11): a picture seen at a low angle, such as a ring lying on the
-floor seen from a fight camera, keeps its thin lines instead of fading into its smaller copies.
+The texture of every `Material` is filtered anisotropically (since 0.4.11), so shapes and model parts painted with
+a `Material` keep their thin lines when seen at a low angle, such as a ring lying on the floor seen from a fight
+camera, instead of fading into their smaller copies. A model's own materials from its file, the characters' pictures
+and the overlay keep their own filtering.
+
+### See-through materials
+
+A material is see-through when its `Color` has an alpha below 1 or `ClearParts` is on. Godot then blends it, and
+that changes three things:
+
+- **It throws no shadow, whatever `CastsShadow` says** (`CastsShadow` still reads `true`). Measured on Mobile and
+  Compatibility: a blended card beside a solid one, both with `CastsShadow` on, and only the solid one threw a
+  shadow. It does take the shadows that fall on it.
+- **It writes no depth**, so it never hides what is drawn after it.
+- **It is drawn after the solid things, farthest centre first**: by the distance from the camera to the middle of
+  each piece's bounds. Pictures lying on each other round one centre (a ring and its glow on the same spot of the
+  floor) are ordered by their lift: seen from above, the higher one is nearer and lies on top. Pictures with other
+  centres (a ring and a stripe across it) are ordered by where their centres are, not by their lift, and the order
+  can change as the camera turns.
 
 ### A picture lying on the floor
 
@@ -101,14 +118,16 @@ chalk.Texture = Game.Content.Texture("ui/floor/chalk-ring.png");
 chalk.ClearParts = true;
 Floor ring = World.Add(new Floor(Vector2.One, Color.White));
 ring.Material = chalk;
-ring.CastsShadow = false;
 ring.Position = feet + new Vector3(0f, 0.008f, 0f);
 ring.Scale = new Vector3(1.3f, 1f, 1.3f);
 ```
 
-Lift it a hair above the ground so the two never fight over the same depth, and let it throw no shadow. It is drawn
-after the solid things, so legs standing on it hide the part behind them, and it takes the shadows that fall on it
-as the ground does. `Color` with an alpha below 1 fades the whole picture (0.45 for a faint ring).
+Lift it a hair above the ground so the two never fight over the same depth. Being see-through, it throws no
+shadow (`CastsShadow` has no effect on it) and writes no depth. It is drawn after the solid things, so legs standing
+on it hide the part behind them, and it takes the shadows that fall on it as the ground does. `Color` with an alpha
+below 1 fades the whole picture (0.45 for a faint ring). Two pictures laid round one centre (a ring and its glow)
+lie in the order of their lift; pictures with other centres are ordered by their centres (see "See-through
+materials").
 
 ## Models
 
