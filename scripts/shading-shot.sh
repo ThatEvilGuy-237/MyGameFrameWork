@@ -18,7 +18,7 @@ if [ "$renderer" = "--card" ]; then
 else
   bash scripts/godot.sh samples/OrbitDemo -- --shading "$content" --capture "$frames/shot.png" > "$log"
 fi
-if grep -qE "leaked at exit|still in use at exit|ERROR" "$log" || ! grep -q "first scene ShadingScene" "$log"; then
+if grep -qE "leaked at exit|were leaked|still in use at exit|ERROR" "$log" || ! grep -q "first scene ShadingScene" "$log"; then
   cat "$log" >&2
   echo "the shading scene did not start, reported an error or left Godot objects behind" >&2
   exit 1

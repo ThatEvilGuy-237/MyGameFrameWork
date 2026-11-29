@@ -53,9 +53,10 @@ parts, `Update` runs them in order, `Draw` paints the overlay.
 | build | everything builds with warnings as errors and explicit types enforced |
 | pure tests | Core and Mathematics, without Godot |
 | Godot tests | every wrapper against real Godot nodes, headless; no Godot leaks at exit |
+| Godot drawing tests | the tests that read Godot's picture (an outline's reach, a faded outlined word), with the Compatibility renderer under xvfb; no errors or leaks |
 | import | Godot imports the demo's models, textures, fonts and sounds |
 | frame 90 | the demo renders under xvfb, `documents/screenshots/orbit.png` is saved, no leaks |
-| the overlay's art | `--art` renders the art scene, `documents/screenshots/overlay-art.png` is saved, no errors or leaks; `scripts/edge-check.py` counts blended pixels where three hard (0.4.6) and three smooth (0.4.8) shapes cross a row, and fails if a smooth one has fewer than two; it also fails on any off-colour pixel where parts of one colour meet (two halves on an upright line, two triangles on a slant), hard or smooth |
+| the overlay's art | `--art` renders the art scene, `documents/screenshots/overlay-art.png` is saved, no errors or leaks; `scripts/edge-check.py` counts blended pixels where three hard (0.4.6) and three smooth (0.4.8) shapes cross a row, and fails if a smooth one has fewer than two; it also fails on any off-colour pixel where parts of one colour meet (two halves on an upright line, two triangles on a slant), hard or smooth; `scripts/text-fade-check.py` fails if the outlined `12` at 0.5 is not the plain `12` at 0.5 inside its letters, or if its outline or the `Halo`'s has a brighter spot |
 | character shading | when the turn-based game's Postman package is there (or `EVIL_SHADING_CONTENT` names another content folder with `characters/postman`): `--shading` runs all three shadings, no errors or leaks; `scripts/shading-check.py` counts the face's pixels in the package's skin tones and line colour (within 3 of 255): `Flat` has the lit tone and hardly any shade tone or line, `Two tones` both tones and no line, `Two tones and outline` both tones and the line. Without the package the step says it is skipped |
 | driven run | real X11 keys and mouse: pause, find a pawn, select it, zoom, resize to 1024x640, Move, Attack, mute; every step logged; the recorded game audio is not silent; no leaks |
 

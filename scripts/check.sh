@@ -30,13 +30,30 @@ if ! bash scripts/godot.sh --headless tests/Evil.Engine.GodotTests > "$godot_tes
   exit 1
 fi
 grep -E "FAIL|Godot tests passed" "$godot_tests"
-if grep -q "leaked at exit" "$godot_tests"; then
-  grep -E "leaked at exit|Pages in use" "$godot_tests" >&2
+if grep -qE "leaked at exit|were leaked" "$godot_tests"; then
+  grep -E "leaked at exit|were leaked|Pages in use" "$godot_tests" >&2
   rm -f "$godot_tests"
   echo "Godot reported leaked objects: a test or the engine does not free what it made" >&2
   exit 1
 fi
 rm -f "$godot_tests"
+
+echo "== Godot drawing tests (inside Godot under xvfb, Compatibility renderer, read from the drawn picture)"
+drawing_tests="$(mktemp)"
+if ! bash scripts/godot.sh tests/Evil.Engine.GodotTests -- --drawing > "$drawing_tests"; then
+  grep -E "FAIL|passed" "$drawing_tests" >&2 || cat "$drawing_tests" >&2
+  rm -f "$drawing_tests"
+  echo "Godot drawing tests failed" >&2
+  exit 1
+fi
+grep -E "FAIL|Godot drawing tests passed" "$drawing_tests"
+if grep -qE "leaked at exit|were leaked|still in use at exit|ERROR" "$drawing_tests"; then
+  grep -E "leaked at exit|were leaked|still in use at exit|ERROR" "$drawing_tests" >&2
+  rm -f "$drawing_tests"
+  echo "the drawing tests reported an error or left Godot objects behind" >&2
+  exit 1
+fi
+rm -f "$drawing_tests"
 
 echo "== import OrbitDemo content (models, textures, fonts)"
 bash scripts/godot.sh --headless samples/OrbitDemo --import > /dev/null
@@ -45,7 +62,7 @@ echo "== OrbitDemo in Godot, frame 90"
 rm -f "$shots/orbit.png"
 demo_log="$(mktemp)"
 bash scripts/godot.sh samples/OrbitDemo -- --capture "$shots/orbit.png" --frame 90 | tee "$demo_log"
-if grep -qE "leaked at exit|still in use at exit" "$demo_log"; then
+if grep -qE "leaked at exit|were leaked|still in use at exit" "$demo_log"; then
   echo "the demo left Godot objects behind at exit" >&2
   rm -f "$demo_log"
   exit 1
@@ -63,7 +80,7 @@ echo "== the overlay's pictures, frames, edges and text (OrbitDemo --art), frame
 rm -f "$shots/overlay-art.png"
 art_log="$(mktemp)"
 bash scripts/godot.sh samples/OrbitDemo -- --art --capture "$shots/overlay-art.png" --frame 10 > "$art_log"
-if grep -qE "leaked at exit|still in use at exit|ERROR" "$art_log" || ! grep -q "first scene ArtScene" "$art_log"; then
+if grep -qE "leaked at exit|were leaked|still in use at exit|ERROR" "$art_log" || ! grep -q "first scene ArtScene" "$art_log"; then
   cat "$art_log" >&2
   rm -f "$art_log"
   echo "the art scene did not start, reported an error or left Godot objects behind" >&2
@@ -72,6 +89,7 @@ fi
 rm -f "$art_log"
 test -s "$shots/overlay-art.png" || { echo "no art frame was captured" >&2; exit 1; }
 convert "$shots/overlay-art.png" -depth 8 ppm:- | python3 -I scripts/edge-check.py
+convert "$shots/overlay-art.png" -depth 8 ppm:- | python3 -I scripts/text-fade-check.py
 echo "saved $shots/overlay-art.png"
 
 shading_content="${EVIL_SHADING_CONTENT:-/mnt/hdd/projects/turn-based-game/game/content}"
@@ -103,7 +121,7 @@ if command -v xdotool >/dev/null && command -v xvfb-run >/dev/null; then
     fi
   done
   grep -E "spinning: False|selected: pawn|zoom:|screen:|action:|arrived:|done:|sound:|muted:" "$drive_log" | head -n 14
-  if grep -qE "leaked at exit|still in use at exit" "$drive_log"; then
+  if grep -qE "leaked at exit|were leaked|still in use at exit" "$drive_log"; then
     echo "the driven demo left Godot objects behind at exit" >&2
     rm -f "$drive_log" "$drive_audio"
     exit 1
