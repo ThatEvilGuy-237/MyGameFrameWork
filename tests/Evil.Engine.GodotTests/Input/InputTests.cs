@@ -36,7 +36,7 @@ internal static class InputTests
     {
         Keyboard keyboard = new Keyboard();
         Mouse mouse = new Mouse();
-        InputFeed feed = new InputFeed(keyboard, mouse);
+        InputFeed feed = new InputFeed(keyboard, mouse, new InputDriver());
         feed.Feed(KeyEvent(GodotKey.A, pressed: true));
         feed.Feed(KeyEvent(GodotKey.A, pressed: false));
         Check.True(keyboard.WasPressed(Key.A) && keyboard.WasReleased(Key.A), "pressed and released this frame");
@@ -50,7 +50,7 @@ internal static class InputTests
     {
         Keyboard keyboard = new Keyboard();
         Mouse mouse = new Mouse();
-        InputFeed feed = new InputFeed(keyboard, mouse);
+        InputFeed feed = new InputFeed(keyboard, mouse, new InputDriver());
         feed.Feed(KeyEvent(GodotKey.Space, pressed: true));
         keyboard.EndFrame();
         feed.Feed(KeyEvent(GodotKey.Space, pressed: true, echo: true));
@@ -61,7 +61,7 @@ internal static class InputTests
     public static void LayoutKeysCountWhenThereIsNoPhysicalKey()
     {
         Keyboard keyboard = new Keyboard();
-        InputFeed feed = new InputFeed(keyboard, new Mouse());
+        InputFeed feed = new InputFeed(keyboard, new Mouse(), new InputDriver());
         Godot.InputEventKey escape = new Godot.InputEventKey();
         escape.Keycode = GodotKey.Escape;
         escape.Pressed = true;
@@ -76,7 +76,7 @@ internal static class InputTests
     {
         Keyboard keyboard = new Keyboard();
         Mouse mouse = new Mouse();
-        InputFeed feed = new InputFeed(keyboard, mouse);
+        InputFeed feed = new InputFeed(keyboard, mouse, new InputDriver());
         mouse.Place(new Vector2(10f, 10f));
         feed.Feed(Motion(15f, 12f));
         feed.Feed(Motion(20f, 20f));
@@ -100,7 +100,7 @@ internal static class InputTests
     {
         Keyboard keyboard = new Keyboard();
         Mouse mouse = new Mouse();
-        InputFeed feed = new InputFeed(keyboard, mouse);
+        InputFeed feed = new InputFeed(keyboard, mouse, new InputDriver());
         feed.Feed(KeyEvent(GodotKey.W, pressed: true));
         feed.Feed(Button(GodotButton.Right, pressed: true));
         keyboard.EndFrame();

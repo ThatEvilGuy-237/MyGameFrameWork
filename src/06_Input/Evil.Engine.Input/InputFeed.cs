@@ -4,10 +4,15 @@ using GodotButton = Godot.MouseButton;
 
 namespace Evil.Engine.Input;
 
-internal sealed class InputFeed(Keyboard keyboard, Mouse mouse)
+internal sealed class InputFeed(Keyboard keyboard, Mouse mouse, InputDriver driver)
 {
     public void Feed(InputEvent input)
     {
+        if (driver.HoldsTheInput)
+        {
+            return;
+        }
+
         switch (input)
         {
             case InputEventKey key:
@@ -22,14 +27,21 @@ internal sealed class InputFeed(Keyboard keyboard, Mouse mouse)
         }
     }
 
+    public void BeginFrame() => driver.Play(keyboard, mouse);
+
     public void EndFrame()
     {
         keyboard.EndFrame();
         mouse.EndFrame();
     }
 
-    public void ReleaseAll()
+    public void LoseFocus()
     {
+        if (driver.HoldsTheInput)
+        {
+            return;
+        }
+
         keyboard.ReleaseAll();
         mouse.ReleaseAll();
     }
@@ -93,5 +105,4 @@ internal sealed class InputFeed(Keyboard keyboard, Mouse mouse)
         GodotButton.Xbutton2 => MouseButton.Forward,
         _ => null,
     };
-
 }

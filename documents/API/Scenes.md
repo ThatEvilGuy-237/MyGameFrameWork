@@ -39,6 +39,7 @@ These are `protected`: they belong to the scene. They throw a clear error when u
 | Member | What |
 |---|---|
 | `Keyboard`, `Mouse` | input, read in `Update` (see [[Input]]) |
+| `Driver` | input fed from code: pointer, buttons, keys and wheel, read by the game as real input (see [[Input]]) |
 | `Motion` | moves, hops and turns, queued per object (see [[Motion]]) |
 | `Audio` | sounds, music and volume groups (see [[Audio]]) |
 | `Content` | models, textures, fonts and sounds from the content folder (see [[Content]]) |
@@ -46,7 +47,9 @@ These are `protected`: they belong to the scene. They throw a clear error when u
 | `Display` | window title, size, full screen (see [[Screen]]) |
 | `Scenes` | the stack: `Push(scene)`, `Pop()`, `Switch(scene)`, `Current`; changes happen after the frame's updates |
 | `Time`, `ScreenSize` | this frame's time and the screen size in pixels |
-| `Exit()` | quit after this frame; `CaptureFrame(path)` saves the next frame as a picture |
+| `Arguments` | what the game was started with after Godot's own arguments: `godot --path game -- --tour shots` gives `--tour` and `shots`; empty when none were given. `Main` reads the same list as `Arguments` in `CreateGame`, before the first scene |
+| `Exit()`, `Exit(code)` | quit after this frame, with exit code 0 or the code given (0 to 125, anything else throws); the first code given is kept, so a later `Exit()` does not turn a failure into success. Frames asked for with `CaptureFrame` are saved first. `ExitCode` says which code the game will quit with |
+| `CaptureFrame(path)` | saves the next frame as a picture (see [[Screen]]) |
 
 ## Helper classes
 

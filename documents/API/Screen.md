@@ -308,7 +308,12 @@ also cleans what is drawn on the cloth; `Fxaa` blurs faces at this size.
 | `GameBuilder.CaptureAndExit(path, frame)` | saves frame number `frame` and quits: a picture of a game nobody plays |
 
 `CaptureAndExit` takes one picture. For pictures along the way, call `CaptureFrame` from your own key (the demo saves
-on F12) or capture the window from outside: see "Driving a game on the server" in [[Testing]].
+on F12) or from a game that plays itself (see "Driving a game from inside" in [[Testing]]), or capture the window
+from outside: see "Driving a game on the server" in [[Testing]].
+
+In a window that scales, the picture is the game's picture at the window's size, without the bars beside or above it:
+the demo's 1280 by 720 with a side room of 320 (1600 by 720 in all) in a 1920 by 1080 window saves frames of 1920 by
+863 (measured on Compatibility and on Mobile).
 
 > [!note] Checked on the server
 > The driven check presses F10 (resize to 1024x640), waits for the demo to report `screen: 1024x640`, then clicks

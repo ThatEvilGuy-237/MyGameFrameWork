@@ -57,4 +57,22 @@ internal static class GameBuilderTests
         context.Exit();
         Check.True(context.IsExiting, "exiting");
     }
+
+    [Test]
+    public static void ExitCarriesACodeAndKeepsTheFirst()
+    {
+        using Stage stage = Stage.Open();
+        GameContext context = new GameContext(stage.Root);
+        void ExitBelowZero() => context.Exit(-1);
+        void ExitAboveTheLimit() => context.Exit(126);
+        Check.Throws<ArgumentOutOfRangeException>(ExitBelowZero, "Game.Exit takes an exit code from 0 to 125");
+        Check.Throws<ArgumentOutOfRangeException>(ExitAboveTheLimit, "Game.Exit takes an exit code from 0 to 125");
+        Check.True(!context.IsExiting && context.ExitCode == 0, "a bad code does not exit");
+        context.Exit(3);
+        context.Exit();
+        Check.True(context.IsExiting, "exiting");
+        Check.Equal(3, context.ExitCode, "the first code is kept");
+        Check.Equal(0, context.Arguments.Count, "no start arguments outside a game");
+        Check.True(!context.Driver.IsDriving, "the driver starts idle");
+    }
 }

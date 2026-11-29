@@ -9,6 +9,8 @@ internal sealed class OrbitScene(SampleOptions options) : Scene
     private ActionRunner _actions = null!;
     private SoundCues _cues = null!;
     private Hud _hud = null!;
+    private SidePanel? _side;
+    private FedRun? _fed;
     private bool _spinning = true;
 
     protected override void Enter()
@@ -25,11 +27,14 @@ internal sealed class OrbitScene(SampleOptions options) : Scene
         _actions = new ActionRunner(Game.Audio, sounds.Click);
         _hud = new Hud(Game.Content.Font("fonts/Lato-Bold.ttf"));
         StartMusic();
+        StartFeeding();
     }
 
     protected override void Update(GameTime time)
     {
         float seconds = time.DeltaSeconds;
+        _fed?.Update();
+        _side?.Update(Game.ScreenSize, Game.Mouse.Position);
         HandleGameKeys();
         HandleWindowKeys();
         _cues.Update(Game.Time.TotalSeconds);
@@ -60,6 +65,9 @@ internal sealed class OrbitScene(SampleOptions options) : Scene
         {
             _actionBar.Draw(canvas, _actions.IsBusy);
         }
+
+        _side?.Draw(canvas);
+        _fed?.Draw(canvas, Game.Mouse.Position);
     }
 
     private void StartMusic()
@@ -72,12 +80,25 @@ internal sealed class OrbitScene(SampleOptions options) : Scene
         }
     }
 
+    private void StartFeeding()
+    {
+        if (options.FeedFolder is null)
+        {
+            return;
+        }
+
+        _side = new SidePanel();
+        Game.Display.SideRoom = SidePanel.Width;
+        Game.Display.Resize(1920, 1080);
+        _fed = new FedRun(new FedStage(Game, Camera, _pawns, _actionBar, _side, options.FeedFolder));
+    }
+
     private void HandleGameKeys()
     {
         Keyboard keys = Game.Keyboard;
         if (keys.WasPressed(Key.Escape))
         {
-            Game.Exit();
+            Game.Exit(options.ExitCode);
         }
 
         if (keys.WasPressed(Key.Space))

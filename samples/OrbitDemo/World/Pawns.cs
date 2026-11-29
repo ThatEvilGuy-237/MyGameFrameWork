@@ -31,6 +31,19 @@ internal sealed class Pawns
         throw new InvalidOperationException("A fight needs two pawns.");
     }
 
+    public Capsule? Named(string name)
+    {
+        foreach (Capsule pawn in _all)
+        {
+            if (pawn.Name == name)
+            {
+                return pawn;
+            }
+        }
+
+        return null;
+    }
+
     public Capsule? Find(WorldObject? picked)
     {
         Capsule? pawn = picked?.SelfOrAncestor<Capsule>();

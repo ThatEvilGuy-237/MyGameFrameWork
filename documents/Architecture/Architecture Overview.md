@@ -18,7 +18,7 @@ number.
 | `src/03_World` | `Evil.Engine.World` | `WorldObject` (3D group), seven shapes, `Material`, `Texture`, `Model` | inside |
 | `src/04_Cameras` | `Evil.Engine.Cameras` | `Camera`, `OrbitCamera`, screen rays | inside |
 | `src/05_Lighting` | `Evil.Engine.Lighting` | `Sun`, `Lamp`, `Spotlight`, `Atmosphere` | inside |
-| `src/06_Input` | `Evil.Engine.Input` | `Keyboard`, `Mouse`, `Picker` | inside |
+| `src/06_Input` | `Evil.Engine.Input` | `Keyboard`, `Mouse`, `Picker`, `InputDriver` | inside |
 | `src/07_Screen` | `Evil.Engine.Screen` | `WindowSettings`, `Display`, `Graphics`, frame capture, `Canvas` overlay with pictures, frames and styled text | inside |
 | `src/08_Motion` | `Evil.Engine.Motion` | `MotionPlayer`, `Tween` (queued per object) | no Godot types used |
 | `src/09_Audio` | `Evil.Engine.Audio` | `AudioMixer`, `Sound`, volume groups, recording | inside |
@@ -67,7 +67,7 @@ the folders do not change the namespace, so `using Evil.Engine.World;` still rea
 | World | `Objects/` (WorldObject, MeshObject, ShapeObject), `Shapes/` (the seven shapes and `RoundShape` under Cylinder and Cone), `Materials/` (Material, Texture), `Models/` (Model, ModelPart) |
 | Characters | `Descriptions/` (the records a package's `character.json` is read into, and the reader), `Look/` (the three shaders: flat, two tones, line; a surface's material, its paint layers, the look of one part and of one character, the line's normals), `Rig/` (a loaded model file, binding a piece to the rig), `Skin/` (hiding covered patches, shapes set by clothing), `Clothing/` (what is worn, one piece per slot), `Clips/` (clips and the faces they show), `Files/` (how the library asks for a model file or a picture), `Shading/` (the three shadings, the key light, the game's choice and the node that makes each character follow it); `CharacterModel` at the root |
 | Lighting | `Lights/` (Light, Sun, Lamp, Spotlight), `Atmosphere/` (Atmosphere, the four backgrounds, Fog, ToneMapping) |
-| Input | `Keyboard/` (Key, Keyboard, the Godot key table derived from the names), `Mouse/` (Mouse, MouseButton), `Picking/` (Picker, Hit); at the root `ButtonStates` (what is down, pressed, released; used by both devices) and `InputFeed` |
+| Input | `Keyboard/` (Key, Keyboard, the Godot key table derived from the names), `Mouse/` (Mouse, MouseButton), `Picking/` (Picker, Hit), `Driving/` (InputDriver and what it queues: a pointer move, a button or key going down or up, a wheel turn, letting go of all); at the root `ButtonStates` (what is down, pressed, released; used by both devices) and `InputFeed`, which hands Godot's events to the devices unless the driver drives, and plays what the driver queued when a frame begins |
 | Screen | `Window/` (WindowSettings, WindowSetup, Display), `Graphics/` (the smoothing settings), `Canvas/` (Canvas and the canvas targets), `Text/` (Font, TextAlign, TextStyle, the styled fonts made from them), `Pictures/` (FrameBorders, FrameFill, and FrameCut, which cuts a frame into the parts of its picture), `Overlay/` (the overlay node and painter), `Capture/` (FrameCapture) |
 | Motion | `Tweens/` (Tween, ValueTween and one file per object tween); at the root `MotionPlayer`, which routes calls to a `TweenQueue` per object and the `LooseTweens` of `Value()`, both a `TweenGroup` |
 | Engine | `Hosting/` (builder, host, context, GameMain, options), `Content/` (ContentLibrary, ContentLocation, the `ContentLoader` base; `Loaders/` one per kind: textures, fonts, sounds, scenes, models; `SoundFormats/` wav and ogg), `Scenes/` (Scene, SceneStack, scene changes) |
@@ -79,13 +79,14 @@ the folders do not change the namespace, so `using Evil.Engine.World;` still rea
 2. `GameMain._Ready` calls the game's `CreateGame()`, which builds the game with values ([[Decisions]] 13).
 3. It sets the window, the background colour, a `Worlds` node, an `Audio` node, the 2D overlay layer, and pushes
    the first scene.
-4. Godot's input events go to `Keyboard` and `Mouse` as they arrive ([[Input]]).
-5. Every frame `_Process` updates the top scene, applies scene changes, clears the frame's key presses, moves the
+4. Godot's input events go to `Keyboard` and `Mouse` as they arrive, unless `Game.Driver` has taken over ([[Input]]).
+5. Every frame `_Process` first plays what `Game.Driver` queued during the last frame, then updates the top scene, applies scene changes, clears the frame's key presses, moves the
    tweens ([[Motion]]) and the music fades ([[Audio]]), and asks the overlay to redraw. Godot then draws the 3D
    world and calls each visible scene's `Draw(Canvas)` ([[Screen]]).
 6. After Godot has drawn the frame (`RenderingServer.FramePostDraw`), requested captures are saved.
-7. Quitting (`Game.Exit()`, the last scene popped, a capture-and-exit, or the window's close button) stops all audio
-   first and quits three frames later, then frees the content it loaded, so nothing is left behind at exit.
+7. Quitting (`Game.Exit()` or `Game.Exit(code)`, the last scene popped, a capture-and-exit, or the window's close
+   button) stops all audio first and quits three frames later with `Game.ExitCode` (0 unless a code was given), then
+   frees the content it loaded, so nothing is left behind at exit.
 
 ## Scenes own a world
 

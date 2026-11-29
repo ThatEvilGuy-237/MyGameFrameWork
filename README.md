@@ -67,7 +67,7 @@ src/02_Platform      Evil.Engine.Platform       the Godot glue, internal to the 
 src/03_World         Evil.Engine.World          WorldObject groups, shapes, materials, textures, models
 src/04_Cameras       Evil.Engine.Cameras        Camera, OrbitCamera, screen rays
 src/05_Lighting      Evil.Engine.Lighting       Sun, Lamp, Spotlight, Atmosphere
-src/06_Input         Evil.Engine.Input          keyboard, mouse, picking the object under the mouse
+src/06_Input         Evil.Engine.Input          keyboard, mouse, picking the object under the mouse, input fed from code
 src/07_Screen        Evil.Engine.Screen         display, frame capture, 2D overlay canvas with text
 src/08_Motion        Evil.Engine.Motion         moves, hops, turns, fades, queued per object
 src/09_Audio         Evil.Engine.Audio          sounds, music, volume groups, recording
@@ -84,7 +84,7 @@ A library only uses lower numbers. A game references the `Evil.Engine` package a
 ## Run
 
 ```bash
-./scripts/check.sh                          # style, build, tests, the demo rendered and driven with real input
+./scripts/check.sh                          # style, build, tests, the demo rendered, driven with real input and fed from code
 bash scripts/godot.sh samples/OrbitDemo     # the demo on a machine without a screen
 ./scripts/pack.sh                           # pack all twelve packages into the folder feed
 ./scripts/make-a-game-check.sh              # dotnet new evil-game from the feed: built, style-checked and run
