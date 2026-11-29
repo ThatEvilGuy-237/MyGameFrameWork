@@ -1,12 +1,36 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.14 (November 2026)
+
+For the turn-based game's tour: the game plays itself through every feature and takes its own pictures. A game built
+for 0.4.13 builds unchanged, and a game that never calls `Game.Driver.TakeOver()` reads its keyboard and mouse as
+before.
+
+**New**
+
+| What | Where |
+|---|---|
+| `Game.Driver` (`InputDriver`): `TakeOver()`, `MoveTo(point)`, `Press` and `Release` of a mouse button or a key, `Scroll(steps)`, `GiveBack()`, `IsDriving`. Input fed from code that the game reads as real input, seen in the next frame in the order it was fed, in the game's screen units also in a window that scales and beside a side room; while it drives, the real keyboard and mouse are set aside | [[Input]], "Feeding input from code" |
+| `Game.Arguments`: what the game was started with after Godot's own arguments (`-- --tour shots`), in every scene; until now only `Main` had them, as `Arguments` | [[Scenes]] |
+| `Game.Exit(code)` and `Game.ExitCode`: quit with an exit code from 0 to 125; the first code given is kept. `Game.Exit()` is `Exit(0)` | [[Scenes]] |
+
+**Documented**: a frame saved in a window that scales has the window's size without the bars; with a side room the
+picture is wider than the window's shape (1920 by 863 for the demo's 1600 by 720 in a 1920 by 1080 window). See
+[[Screen]], "Screenshots".
+
+**Checks**: the Godot suite's `Driving` tests (fed input against the same input sent as Godot events, on 300 seeded
+scripts; taking over, giving back, the errors, what is under the fed pointer), and a fed run in `check.sh`
+(`scripts/feed-orbit.sh`): the demo plays itself from code in a 1920 by 1080 window with a side room, its hover looks
+are measured in its pictures, and it quits with the exit code it was given. How to run a game this way:
+[[Testing]], "Driving a game from inside".
 
 ## 0.4.13 (November 2026)
 

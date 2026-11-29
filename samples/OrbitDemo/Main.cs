@@ -11,7 +11,8 @@ public partial class Main : GameMain
         }
 
         Scene first = options.Art ? new ArtScene() : new OrbitScene(options);
-        GameBuilder builder = GameBuilder.Create(new WindowSettings("Evil Engine orbit demo", 1280, 720))
+        WindowSettings window = new WindowSettings("Evil Engine orbit demo", 1280, 720, ScalesWithWindow: options.FeedFolder is not null);
+        GameBuilder builder = GameBuilder.Create(window)
             .ClearColor(Color.FromHex("#1B2A2A"))
             .Content("res://content")
             .Start(first);

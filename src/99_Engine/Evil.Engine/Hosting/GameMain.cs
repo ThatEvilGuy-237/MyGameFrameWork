@@ -13,6 +13,7 @@ public abstract partial class GameMain : Node, IOverlayPainter
 {
     private readonly Keyboard _keyboard = new Keyboard();
     private readonly Mouse _mouse = new Mouse();
+    private readonly InputDriver _driver = new InputDriver();
     private readonly InputFeed _input;
     private GameOptions? _options;
     private OverlayNode? _overlay;
@@ -24,7 +25,7 @@ public abstract partial class GameMain : Node, IOverlayPainter
     private bool _quitting;
     private int _framesUntilQuit;
 
-    protected GameMain() => _input = new InputFeed(_keyboard, _mouse);
+    protected GameMain() => _input = new InputFeed(_keyboard, _mouse, _driver);
 
     protected IReadOnlyList<string> Arguments => OS.GetCmdlineUserArgs();
 
@@ -39,23 +40,30 @@ public abstract partial class GameMain : Node, IOverlayPainter
         Node audio = new Node();
         audio.Name = "Audio";
         AddChild(audio);
-        CanvasLayer layer = new CanvasLayer();
-        layer.Name = "Overlay";
-        layer.Layer = 1;
-        AddChild(layer);
-        _overlay = new OverlayNode();
-        _overlay.Name = "Canvas";
-        _overlay.Painter = this;
-        layer.AddChild(_overlay);
+        _overlay = AddOverlay();
         _canvas = new Canvas(_overlay.Target);
         _mouse.Place(GetViewport().GetMousePosition().ToEvil());
-        _game = new GameContext(worlds, _keyboard, _mouse, new Display(_options.Window, GetTree().Root), new ContentLibrary(_options.ContentRoot), new AudioMixer(audio), new Graphics(_options.Graphics, GetViewport()));
+        _game = new GameContext(worlds, _keyboard, _mouse, _driver, new Display(_options.Window, GetTree().Root), new ContentLibrary(_options.ContentRoot), new AudioMixer(audio), new Graphics(_options.Graphics, GetViewport()));
         _game.ScreenSize = ScreenSize();
+        _game.Arguments = Arguments;
         _game.Content.Characters.HangIn(worlds.Node);
         RenderingServer.FramePostDraw += OnFrameDrawn;
         AnnounceStart(_options);
         _game.Scenes.Push(_options.StartScene);
         _game.Scenes.ApplyChanges();
+    }
+
+    private OverlayNode AddOverlay()
+    {
+        CanvasLayer layer = new CanvasLayer();
+        layer.Name = "Overlay";
+        layer.Layer = 1;
+        AddChild(layer);
+        OverlayNode overlay = new OverlayNode();
+        overlay.Name = "Canvas";
+        overlay.Painter = this;
+        layer.AddChild(overlay);
+        return overlay;
     }
 
     private static void AnnounceStart(GameOptions options)
@@ -90,12 +98,13 @@ public abstract partial class GameMain : Node, IOverlayPainter
         _framesUntilQuit--;
         if (_framesUntilQuit <= 0)
         {
-            GetTree().Quit();
+            GetTree().Quit(_game?.ExitCode ?? 0);
         }
     }
 
     private void RunFrame(GameContext game, double delta)
     {
+        _input.BeginFrame();
         float seconds = (float)delta;
         _totalSeconds += delta;
         game.ScreenSize = ScreenSize();
@@ -147,7 +156,7 @@ public abstract partial class GameMain : Node, IOverlayPainter
 
         if (what == NotificationApplicationFocusOut)
         {
-            _input.ReleaseAll();
+            _input.LoseFocus();
         }
     }
 

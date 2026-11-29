@@ -21,7 +21,7 @@ give exit code 1.
 Tests that need the scene tree open a **stage**: a fresh `WorldObject` inside the tree, freed when the test
 ends. `stage.AddCamera(position)` adds a current camera looking at the origin and `Stage.ScreenMiddle` is the pixel
 under it, so no test builds its own camera. The Godot suite sits in folders by library (`WorldObjects`, `Cameras`,
-`Lighting`, `Input`, `Screen`, `Motion`, `Audio`, `Content`, `Hosting`, `Scenes`, `Maths`), and each helper is its
+`Lighting`, `Input`, `Driving`, `Screen`, `Motion`, `Audio`, `Content`, `Hosting`, `Scenes`, `Maths`), and each helper is its
 own type: `RecordingTarget` (a canvas target that records what was drawn as `DrawnText`, `DrawnShape`, `DrawnPicture`, `DrawnFrame` and the colours), `TestPicture` (a small picture made in memory, freed after the test), `MapAndBattle` (two
 scenes on a stack with their hooks logged), `EmptyScene`, `ProbeScene`, `SkyScene`.
 
@@ -115,6 +115,7 @@ our own properties was wrong (a 3-point star with fat arms is convex).
 | the overlay's art | the art scene (`OrbitDemo --art`) reports an error or leaks, no frame is captured, a smooth shape has fewer than two blended pixels where its edge crosses a row, or a line shows where parts of one colour meet (`scripts/edge-check.py`), or outlined text does not fade as one: the outlined `12` at 0.5 differs from the plain `12` at 0.5 inside its letters by more than 1 of 255, or a pixel of its outline or of the `Halo`'s is brighter than one outline (`scripts/text-fade-check.py`) |
 | character shading | (when the Postman package is there) the shading scene reports an error or leaks, or the face's tones do not match the package for a shading (`scripts/shading-check.py`) |
 | driven run | a step of `scripts/drive-orbit.sh` is not seen in the demo's log, the recorded game audio is silent (`scripts/audio-level.py`), or the demo leaks |
+| fed run | the demo fed from code (`scripts/feed-orbit.sh`, "Driving a game from inside") does not quit with the exit code it was given, a step is not seen in its log, a picture is not 1920 wide, a hover look is not where the game drew its button (`scripts/hover-check.py`), or it reports an error or a leak |
 
 The steps print what they measured: test counts, the audio level, and where the screenshots went. Open the screenshot: a green run with a
 wrong picture is not done.
@@ -147,6 +148,51 @@ script read them from the log; `Console.WriteLine` output lands in the file you 
 Wait for the window in a loop before using it: Godot takes a few seconds to open it. `godot.sh` stops any run after
 300 seconds and caps it at 2 GB of memory. `scripts/make-a-game-check.sh` and `scripts/drive-orbit.sh` are full
 examples.
+
+## Driving a game from inside
+
+A game can also play itself. `Game.Driver` ([[Input]], "Feeding input from code") moves the pointer and presses
+buttons and keys from code, and the game reads them as real input, so its hover looks, previews and clicks happen as
+they do for a person. Nothing outside the game is needed: no xdotool, no window to find and focus, and no positions
+read back from a log, because the game knows where its own buttons and units are. It saves its pictures with
+`Game.CaptureFrame` and ends with `Game.Exit(code)`.
+
+| Need | Call |
+|---|---|
+| start it | a flag after Godot's own arguments: `godot --path game -- --tour shots`, read in a scene from `Game.Arguments` (`["--tour", "shots"]`) |
+| take the input | `Game.Driver.TakeOver()`: the real keyboard and mouse are set aside, so a run gives the same pictures every time |
+| point, click, press | `Game.Driver.MoveTo(Camera.WorldToScreen(unit.WorldPosition))` or the centre of a button's rectangle, then `Press(MouseButton.Left)` and, a frame later, `Release(MouseButton.Left)`; `Press(Key.Escape)`, `Release(Key.Escape)` |
+| wait | count frames in `Update`: fed input is seen in the next frame, the hover look is drawn in that frame |
+| a picture | `Game.CaptureFrame(path)`: the next drawn frame, at the window's size |
+| end | `Game.Exit()` when every step was done, `Game.Exit(1)` (up to 125) with a line that says which step could not be done; a script reads the code |
+
+```csharp
+internal sealed class PointAt(string name) : FedStep
+{
+    public override bool Advance(FedStage stage)
+    {
+        Vector2 spot = stage.SpotOf(name);
+        stage.Driver.MoveTo(spot);
+        Console.WriteLine($"fed: pointer to {name} at {(int)spot.X},{(int)spot.Y}");
+        return true;
+    }
+}
+```
+
+That is one of the demo's steps, one class per kind of step: `samples/OrbitDemo/Feeding/` holds `FedRun`
+(the steps in order, a pause of 10 frames after each), `PointAt`, `Click`, `TapKey`, `Shoot` and `FedStage` (what the
+steps may use: the driver, where a named pawn or button is, saving a picture). Run it with
+`bash scripts/feed-orbit.sh <folder> <log>`; it runs the demo in a virtual screen of 1920 by 1080 (`xvfb-run -a`, a
+display of its own), checks the log, the exit code and the pictures, and lays the three pictures side by side in
+`<folder>/orbit-fed.png`. With `--card` it draws on the graphics card with the Mobile renderer, the one the turn-based
+game uses (`evil-gpu take engine` first, `evil-gpu release engine` after).
+
+The engine's own tests of the driver are in the Godot suite's `Driving` folder: a property test sends 300 seeded
+scripts of moves, presses, releases, wheel steps and frame ends both as Godot events and through the driver, and
+checks after every frame that the pointer, its movement, the wheel and every button and key read the same; others
+check when fed input arrives, taking over and giving back, a driver that never takes over, the errors, and that
+`Picker.Pick` finds what is under the fed pointer. A fed move planted as a jump without movement (`Mouse.Place`) was
+seen to fail two of them.
 
 ## After a pack
 

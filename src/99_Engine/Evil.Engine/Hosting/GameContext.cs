@@ -16,14 +16,15 @@ public sealed class GameContext
     private readonly Queue<string> _captures = new Queue<string>();
 
     internal GameContext(WorldObject worlds)
-        : this(worlds, new Keyboard(), new Mouse(), new Display(new WindowSettings("Evil Engine")), new ContentLibrary("res://"), new AudioMixer(worlds.Node), new Graphics(new GraphicsSettings()))
+        : this(worlds, new Keyboard(), new Mouse(), new InputDriver(), new Display(new WindowSettings("Evil Engine")), new ContentLibrary("res://"), new AudioMixer(worlds.Node), new Graphics(new GraphicsSettings()))
     {
     }
 
-    internal GameContext(WorldObject worlds, Keyboard keyboard, Mouse mouse, Display display, ContentLibrary content, AudioMixer audio, Graphics graphics)
+    internal GameContext(WorldObject worlds, Keyboard keyboard, Mouse mouse, InputDriver driver, Display display, ContentLibrary content, AudioMixer audio, Graphics graphics)
     {
         Keyboard = keyboard;
         Mouse = mouse;
+        Driver = driver;
         Display = display;
         Graphics = graphics;
         Content = content;
@@ -37,6 +38,8 @@ public sealed class GameContext
     public Keyboard Keyboard { get; }
 
     public Mouse Mouse { get; }
+
+    public InputDriver Driver { get; }
 
     public Display Display { get; }
 
@@ -54,9 +57,28 @@ public sealed class GameContext
 
     public GameTime Time { get; internal set; }
 
+    public IReadOnlyList<string> Arguments { get; internal set; } = [];
+
     public bool IsExiting { get; private set; }
 
-    public void Exit() => IsExiting = true;
+    public int ExitCode { get; private set; }
+
+    public void Exit() => Exit(0);
+
+    public void Exit(int code)
+    {
+        if (code < 0 || code > 125)
+        {
+            throw new ArgumentOutOfRangeException(nameof(code), code, "Game.Exit takes an exit code from 0 to 125: 0 for success, 1 to 125 for a failure the caller can read.");
+        }
+
+        if (!IsExiting)
+        {
+            ExitCode = code;
+        }
+
+        IsExiting = true;
+    }
 
     public void CaptureFrame(string path)
     {

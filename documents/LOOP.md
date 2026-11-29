@@ -476,3 +476,21 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   farthest centre first; the anisotropic filter is on every `Material`'s texture, not every texture (also in
   [[Decisions]] 89 and R36 above). check.sh also fails on Godot's "RIDs were leaked" warning now. 100 pure, 176 Godot
   and 3 drawing tests. ![[overlay-art.png]]
+- 2026-11-29 R39: **Input fed from code, start arguments, exit codes (0.4.14).** The turn-based game's owner wants the
+  game to play itself through every feature and take the pictures ("test sean that kina auto plays and makes those
+  screenshots to show all features"; its `doc/design/tour.md`), and the tour must point and click so the game cannot
+  tell it from a player: hover looks, previews and the hand as for a person. A game could only be driven from outside
+  with xdotool. `Game.Driver` now feeds the pointer, mouse buttons, keys and wheel from code: queued, played when the
+  next frame begins through the same calls Godot's events use, in the game's screen units also in a scaled window
+  beside a side room; while it drives, the real keyboard and mouse are set aside ([[Decisions]] 94 and 95). A game
+  reads its start arguments in any scene (`Game.Arguments`) and quits with a code (`Game.Exit(code)`, 0 to 125, the
+  first kept; [[Decisions]] 96). A property test sends 300 seeded scripts both as Godot events and through the driver
+  and finds them read the same after every frame; a fed move planted as a jump without movement fails it. The demo
+  plays itself with `--feed` in a 1920 by 1080 window with a side room (`scripts/feed-orbit.sh`, in check.sh): the
+  pawn glows under the fed pointer, the click selects it, `Attack` and the side room's button light where the game
+  drew them (88 % and 91 % of their boxes in the picture, 0 % once the pointer left), Escape quits with the code it was
+  given; the same on the graphics card with Mobile, the turn-based game's renderer. Found on the way: the first
+  pointer on the red pawn's middle lit nothing, because the planet's ring passes in front of it there (seen in the
+  picture), so the run points at the blue pawn's lower body; and a frame saved beside a side room is 1920 by 863, the
+  picture without its bars ([[Screen]]). 100 pure, 185 Godot and 3 drawing
+  tests. ![[orbit-fed.png]]

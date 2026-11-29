@@ -32,6 +32,20 @@ internal sealed class ActionBar(IReadOnlyList<PawnAction> actions)
         }
     }
 
+    public RectF? Find(string label, Vector2 screen)
+    {
+        RectF[] buttons = Layout(screen);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (actions[i].Label == label)
+            {
+                return buttons[i];
+            }
+        }
+
+        return null;
+    }
+
     public void Draw(Canvas canvas, bool locked)
     {
         RectF[] buttons = Layout(canvas.Size);
@@ -42,7 +56,7 @@ internal sealed class ActionBar(IReadOnlyList<PawnAction> actions)
         }
     }
 
-    private static void DrawButton(Canvas canvas, RectF box, string label, bool hovered, bool locked)
+    public static void DrawButton(Canvas canvas, RectF box, string label, bool hovered, bool locked)
     {
         Color fill = hovered ? Color.FromHex("#3E63DD") : Color.Black.WithAlpha(locked ? 0.25f : 0.55f);
         canvas.FillRect(box, fill);

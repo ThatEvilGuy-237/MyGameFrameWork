@@ -132,3 +132,18 @@ if command -v xdotool >/dev/null && command -v xvfb-run >/dev/null; then
   rm -f "$drive_audio"
   echo "saved $shots/orbit-driven.png"
 fi
+
+if command -v xvfb-run >/dev/null; then
+  echo "== OrbitDemo fed from code (Game.Driver) in a 1920x1080 window with a side room"
+  fed_dir="$(mktemp -d)"
+  rm -f "$shots/orbit-fed.png"
+  if ! bash scripts/feed-orbit.sh "$fed_dir" "$fed_dir/game.log" > "$fed_dir/check.log"; then
+    cat "$fed_dir/check.log" "$fed_dir/game.log" >&2
+    rm -rf "$fed_dir"
+    exit 1
+  fi
+  grep -E "^fed: arguments|^hover:|^selected:|^action:|^side: hovered|under the pointer|after the pointer left" "$fed_dir/check.log"
+  cp "$fed_dir/orbit-fed.png" "$shots/orbit-fed.png"
+  rm -rf "$fed_dir"
+  echo "saved $shots/orbit-fed.png"
+fi
