@@ -116,11 +116,14 @@ internal sealed class DescriptionReader
             }
 
             float metres = entry.Fields.Has("metres") ? entry.Fields.Number("metres") : 0f;
-            clips[entry.Name] = new ClipDescription(entry.Fields.Number("seconds"), entry.Fields.Flag("loops"), metres, faces);
+            ClipTravel? travel = entry.Fields.Has("travel") ? Travel(entry.Fields.Inside("travel")) : null;
+            clips[entry.Name] = new ClipDescription(entry.Fields.Number("seconds"), entry.Fields.Flag("loops"), metres, travel, faces);
         }
 
         return clips;
     }
+
+    private static ClipTravel Travel(JsonFields told) => new ClipTravel(told.Number("step"), told.Points("points"));
 
     private static Dictionary<string, ExpressionDescription> Expressions(JsonFields told)
     {

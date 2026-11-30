@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Vector2 = System.Numerics.Vector2;
 
 namespace Evil.Engine.Characters;
 
@@ -31,6 +32,7 @@ public sealed class CharacterClips
             }
 
             RequireWalk(clip.Key, clip.Value);
+            RequireTravel(clip.Key, clip.Value);
             animation.LoopMode = clip.Value.Loops ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
             _faces[clip.Key] = new FaceTrack(clip.Value.Faces);
         }
@@ -51,6 +53,8 @@ public sealed class CharacterClips
             return name.Length == 0 ? null : name;
         }
     }
+
+    public float Moment => Current is null ? 0f : (float)Player.CurrentAnimationPosition;
 
     public float Blend { get; set; } = 0.25f;
 
@@ -74,11 +78,19 @@ public sealed class CharacterClips
 
     public float Metres(string name) => Told(name).Metres * _scale;
 
+    public bool HasTravel(string name) => Told(name).Travel is not null;
+
+    public Vector2 Travel(string name, float seconds)
+    {
+        float moment = Within(name, seconds);
+        return Told(name).Travel is ClipTravel travel ? travel.At(moment) * _scale : Vector2.Zero;
+    }
+
     public void Play(string name) => Play(name, 0f);
 
     public void Play(string name, float from)
     {
-        float start = Moment(name, from);
+        float start = Within(name, from);
         _held = null;
         Player.ClearQueue();
         Player.Play(name, Math.Max(0f, Blend));
@@ -87,7 +99,7 @@ public sealed class CharacterClips
 
     public void Hold(string name, float at = 0f)
     {
-        float moment = Moment(name, at);
+        float moment = Within(name, at);
         Player.ClearQueue();
         Player.Play(name, 0f);
         Player.Seek(moment, true);
@@ -101,7 +113,7 @@ public sealed class CharacterClips
         Player.Queue(name);
     }
 
-    private float Moment(string name, float seconds)
+    private float Within(string name, float seconds)
     {
         float length = Told(name).Seconds;
         if (!(seconds >= 0f && seconds <= length))
@@ -117,6 +129,24 @@ public sealed class CharacterClips
         if (clip.Metres != 0f && !(clip.Loops && clip.Metres > 0f && float.IsFinite(clip.Metres)))
         {
             throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture, $"Character: the clip '{name}' of {_source} carries the figure {clip.Metres} metres a loop, but only a clip that loops carries it forward, by more than 0."));
+        }
+    }
+
+    private void RequireTravel(string name, ClipDescription clip)
+    {
+        if (clip.Travel is not ClipTravel travel)
+        {
+            return;
+        }
+
+        if (clip.Loops)
+        {
+            throw new InvalidDataException($"Character: the clip '{name}' of {_source} loops and has a travel; only a clip played once carries the character along a path.");
+        }
+
+        if (travel.Fault(clip.Seconds, Slack) is string fault)
+        {
+            throw new InvalidDataException($"Character: the clip '{name}' of {_source} has {fault}.");
         }
     }
 

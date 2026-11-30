@@ -117,6 +117,21 @@ else
   echo "== the street: skipped, no character package with a walk clip at $walk_package (set EVIL_WALK_PACKAGE)"
 fi
 
+moves_package="${EVIL_MOVES_PACKAGE:-/mnt/hdd/projects/turn-based-game-data/packages/angus}"
+if [ -f "$moves_package/character.json" ] && grep -q '"travel"' "$moves_package/character.json"; then
+  echo "== clips that carry a character along a path (OrbitDemo --moves)"
+  moves_dir="$(mktemp -d)"
+  if ! EVIL_MOVES_PACKAGE="$moves_package" bash scripts/moves-shot.sh "$moves_dir" > "$moves_dir/check.log" 2>&1; then
+    cat "$moves_dir/check.log" >&2
+    rm -rf "$moves_dir"
+    exit 1
+  fi
+  grep -E "^ok " "$moves_dir/check.log"
+  rm -rf "$moves_dir"
+else
+  echo "== moves: skipped, no character package with a travel at $moves_package (set EVIL_MOVES_PACKAGE)"
+fi
+
 if command -v xdotool >/dev/null && command -v xvfb-run >/dev/null; then
   echo "== OrbitDemo driven with real keys and mouse"
   drive_log="$(mktemp)"

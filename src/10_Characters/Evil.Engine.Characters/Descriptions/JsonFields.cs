@@ -60,6 +60,22 @@ internal sealed class JsonFields
         return found;
     }
 
+    public IReadOnlyList<Vector2> Points(string name)
+    {
+        List<Vector2> found = new List<Vector2>();
+        foreach (JsonElement item in Field(name).EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Array || item.GetArrayLength() != 2 || !item[0].TryGetSingle(out float right) || !item[1].TryGetSingle(out float forward) || !float.IsFinite(right) || !float.IsFinite(forward))
+            {
+                throw Wrong(name, "a list of points of two finite numbers each");
+            }
+
+            found.Add(new Vector2(right, forward));
+        }
+
+        return found;
+    }
+
     public JsonFields Inside(string name) => new JsonFields(Field(name), $"{_where} > {name}");
 
     public IReadOnlyList<JsonFields> Rows(string name)

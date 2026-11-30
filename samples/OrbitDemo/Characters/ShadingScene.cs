@@ -21,14 +21,9 @@ internal sealed class ShadingScene(string shots) : Scene
 
     protected override void Enter()
     {
-        Atmosphere sky = new Atmosphere();
-        sky.Background = Background.Solid(Color.FromHex("#707070"));
-        sky.AmbientColor = Color.White;
-        sky.ToneMapping = ToneMapping.Linear;
-        Atmosphere = sky;
-        World.Add(new Sun(new Vector3(0.3f, -1f, -0.5f)));
-        Box platform = World.Add(new Box(new Vector3(6f, 0.2f, 4f), Color.FromHex("#7A7A7A")));
-        platform.Position = new Vector3(0f, -0.1f, 0f);
+        GreyStage stage = new GreyStage(6f, 4f);
+        Atmosphere = stage.Sky();
+        stage.Build(World);
         Postman(new Vector3(-0.3f, 0f, 0f), 180f).TakeOff("gloves");
         Postman(new Vector3(0.32f, 0f, 0f), 125f);
         Aim();

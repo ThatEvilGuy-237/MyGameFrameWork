@@ -65,9 +65,11 @@ piece is worn, and undoes both when it comes off.
 | `Play(name, from)` | the same, starting that many seconds into the clip: several characters with the same standing loop need not move in step |
 | `Hold(name, at)` | shows one moment of a clip and stays there, until `Play` runs a clip again: someone who must lie still |
 | `Then(name)` | plays this clip when the current one ends: `Play("guard-enter")`, `Then("guard")` |
-| `Current` | the clip that plays, `null` when none does |
+| `Current` | the clip that plays, `null` when none does: a clip played once with nothing waiting after it leaves it `null` when it ends (it keeps its last pose), and so does `Hold` |
+| `Moment` | how many seconds of `Current` have played, 0 when none plays: the root of a character carried by a clip follows `Travel(Current, Moment)` (since 0.4.16) |
 | `Seconds(name)`, `Loops(name)` | what the package says about a clip |
 | `Metres(name)` | how far one loop of a walking clip carries the character, at scale 1 (the package's `"metres"` times its `"scale"`, as `Height` is); 0 for a clip that does not walk (since 0.4.15) |
+| `HasTravel(name)`, `Travel(name, seconds)` | whether a clip played once carries the character along a path, and where it has carried it at that moment of the clip: right and forward of where it started, in metres at scale 1 (the package's `"travel"` times its `"scale"`), along straight lines between the package's points; nothing for a clip without a travel (since 0.4.16) |
 | `Blend` | seconds to cross from one clip into the next, 0.25 at first |
 | `Speed` | how fast the clips play: 1 as made, 0.5 at half speed, 0 stands still, -1 backwards (a walk played for a step back). For every clip of this character (since 0.4.15) |
 
@@ -90,6 +92,37 @@ clip. Only a loop carries a character: a package that gives `"metres"` to a clip
 is refused when it is loaded, with the clip's name. The turn-based game's four heroes have a `walk` since their packages were exported
 again on 2026-11-29 (in `turn-based-game-data/packages`, not yet in the game's content): the Postman 4.899 m a loop of
 2.8 s (1.75 m/s), Angus 4.319 m in 3.2 s at scale 1.06, Albright the same at 0.95, Beatrice 2.184 m in 2.8 s at 0.9.
+
+### A clip that carries the character along a path
+
+A clip played once can move the character somewhere: three running steps to stand in front of a friend, quick steps
+back to its own place. It is baked in place in Blender, footsteps and all, and the path its feet took goes into the
+package beside it, one point per frame, right and forward of where the character stood, in the file's metres:
+
+```json
+"guard-in-left": {"seconds": 1.5, "loops": false, "travel": {"step": 0.0333, "points": [[0.0, 0.0], [-0.01, 0.0], ...]}}
+```
+
+The game moves the character's root along it, turned the way the character faces, so the feet stay where they step:
+
+```csharp
+Vector3 start = hero.Position;
+hero.Clips.Play("guard-in-left");
+
+if (hero.Clips.Current == "guard-in-left")
+{
+    Vector2 path = hero.Clips.Travel("guard-in-left", hero.Clips.Moment) * hero.Scale.Y;
+    hero.Position = start + (hero.Right * path.X) + (hero.Forward * path.Y);
+}
+```
+
+When the clip has ended, `Current` is no longer its name (`null`, or the clip `Then` queued) and the character stands
+at the path's end, `Travel(name, Seconds(name))`. A game that wants it on an exact spot spreads the last few
+centimetres over the path. Only a clip played once carries a character along a path; a package whose travel does not
+start at `[0, 0]`, does not have a point for every frame (its points times `step` must cover the clip's seconds, to a
+twentieth of a second), has a step of 0 or less, a point that is not two finite numbers, or a travel on a loop, is
+refused when it is loaded, with the clip's name. `OrbitDemo --moves <package>` plays every clip of a package that
+travels and moves the character along it.
 
 A clip moves the bones and the shapes of the face. It also names the face to show at each moment (a blink, a
 frown): the engine swaps the eye and face pictures at those moments.

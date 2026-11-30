@@ -1,12 +1,33 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.16 (November 2026)
+
+For the turn-based game's moves: a figure that changes place in a fight walks or runs there in a clip made in
+Blender, instead of popping from one spot to the next. A game built for 0.4.15 builds unchanged and looks the same.
+
+**New**
+
+| What | Where |
+|---|---|
+| `Clips.HasTravel(name)` and `Clips.Travel(name, seconds)`: a clip played once carries the character along a path the package gives (`"travel": {"step": ..., "points": [[right, forward], ...]}`), right and forward of where it started, times the package's scale | [[Characters]], "A clip that carries the character along a path" |
+| `Clips.Moment`: how many seconds of the clip that plays now have played | [[Characters]] |
+| `OrbitDemo --moves <package>` and `scripts/moves-shot.sh`: every clip of a package that travels, played from one spot with the character moved along its path | [[Run the Sample]] |
+
+**Changed behaviour**: a character package with a bad travel (not starting at `[0, 0]`, points that do not cover the
+clip one per frame, a step of 0 or less, a point that is not two finite numbers, a travel on a loop) is refused when
+it is loaded, with the clip's name. No package had a travel before.
+
+**Checks**: Godot tests for the path at five moments of a clip and at the package's scale, the moment while a clip
+plays, `Current` once a clip played once has ended, and each refused travel; the moves demo in `check.sh` when a
+package with a travel is there.
 
 ## 0.4.15 (November 2026)
 

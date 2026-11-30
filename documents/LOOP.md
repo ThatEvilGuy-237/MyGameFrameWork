@@ -526,3 +526,22 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   a package with a walk clip is there. Pictures from software Vulkan with the
   Mobile renderer (the graphics card was held for modeling). 104 pure, 195 Godot and 8 drawing tests.
   ![[r40-street.png]] ![[r40-map.png]]
+- 2026-11-30 R41: **Clips that carry a character along a path (0.4.16).** The turn-based game's moves (owner, 30
+  November: "When going to guard they teleport and teleport back, or swap teleports, but it should be actually a swap
+  animation"; its `doc/design/moves.md` section 3): stepping in to guard, stepping back and swapping become clips
+  baked in place in Blender, with the path the feet took written beside them in the package. Added: a clip's
+  `"travel"` (`{"step": s, "points": [[right, forward], ...]}`, one point per frame from `[0, 0]`, the file's metres),
+  read into `Clips.HasTravel(name)` and `Clips.Travel(name, seconds)` (times the package's scale, straight lines
+  between the points) ([[Decisions]] 104); a bad travel (not from `[0, 0]`, points that do not cover the clip, a step of
+  0, a point that is not two finite numbers, a travel on a loop) refuses the package with the clip's name, as a wrong
+  length does; `Clips.Moment`, the seconds of `Current` that have played, so a root follows the very moment the bones
+  are at, and `Current` is `null` once a clip played once has ended (105). Found on the way: `JsonElement.GetSingle`
+  of `1e39` gives infinity rather than failing, so the reader checks each point is finite itself; and Godot drops what
+  is left of a frame when a queued clip takes over (a step of 1.2 s over a clip of 1.0 s with a loop queued lands at
+  0, not 0.2, into the loop). `OrbitDemo --moves <package>` plays every clip of a package that travels and moves the
+  character along it; `scripts/moves-shot.sh` checks that each move carried it and that the last frame was within a
+  twentieth of the way from the path's end; in `check.sh` when a package with a travel is there (none is exported
+  yet: tried on a copy of the Postman's package with a made-up travel on `guard-enter` and `guard-exit`, 1.544 each,
+  the last frame 0.007 and 0.003 short). `check.sh` was green up to the driven demo, which missed the pawn once while
+  the server's load stood at 20 (another session baking clips) and passed when run again alone, as did the fed run. 104
+  pure, 198 Godot and 8 drawing tests.

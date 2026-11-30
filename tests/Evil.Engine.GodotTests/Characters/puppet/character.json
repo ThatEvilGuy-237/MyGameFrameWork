@@ -38,7 +38,7 @@
  "outfits": {"dressed": ["hat", "scarf"]},
  "clips": {
   "stand": {"seconds": 2.0, "loops": true, "metres": 1.5, "faces": [{"second": 0.0, "expression": "neutral"}, {"second": 1.0, "expression": "blink"}]},
-  "wave": {"seconds": 1.0, "loops": false, "faces": [{"second": 0.0, "expression": "neutral"}]}
+  "wave": {"seconds": 1.0, "loops": false, "travel": {"step": 0.5, "points": [[0.0, 0.0], [0.4, 1.0], [1.0, 2.0]]}, "faces": [{"second": 0.0, "expression": "neutral"}]}
  },
  "pictures": {
   "face-paint": {"file": "pictures/face-paint.png", "region": [0.25, 0.25, 0.75, 0.75]},

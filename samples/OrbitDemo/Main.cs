@@ -15,6 +15,11 @@ public partial class Main : GameMain
             return StreetDemo(options);
         }
 
+        return options.MovesPackage is not null ? MovesDemo(options) : OrbitGame(options);
+    }
+
+    private static GameHost OrbitGame(SampleOptions options)
+    {
         Scene first = options.Art ? new ArtScene() : new OrbitScene(options);
         WindowSettings window = new WindowSettings("Evil Engine orbit demo", 1280, 720, ScalesWithWindow: options.FeedFolder is not null);
         GameBuilder builder = GameBuilder.Create(window)
@@ -38,6 +43,15 @@ public partial class Main : GameMain
             .Graphics(new GraphicsSettings(EdgeSmoothing.X4, PictureSmoothing.Off, 1.5f))
             .Content("res://content")
             .Start(new StreetScene(walk))
+            .Build();
+    }
+
+    private static GameHost MovesDemo(SampleOptions options)
+    {
+        string shots = options.CapturePath ?? throw new ArgumentException("--moves needs --capture <file.png>: each move saves its picture next to it.");
+        return GameBuilder.Create(new WindowSettings("Evil Engine moves demo", 1280, 720))
+            .Content("res://content")
+            .Start(new MovesScene(options.MovesPackage!, shots))
             .Build();
     }
 
