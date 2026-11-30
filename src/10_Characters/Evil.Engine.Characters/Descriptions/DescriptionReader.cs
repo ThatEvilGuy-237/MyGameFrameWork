@@ -115,7 +115,8 @@ internal sealed class DescriptionReader
                 faces.Add(new FaceMoment(face.Number("second"), face.Text("expression")));
             }
 
-            clips[entry.Name] = new ClipDescription(entry.Fields.Number("seconds"), entry.Fields.Flag("loops"), faces);
+            float metres = entry.Fields.Has("metres") ? entry.Fields.Number("metres") : 0f;
+            clips[entry.Name] = new ClipDescription(entry.Fields.Number("seconds"), entry.Fields.Flag("loops"), metres, faces);
         }
 
         return clips;

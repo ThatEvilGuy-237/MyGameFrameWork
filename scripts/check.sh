@@ -102,6 +102,21 @@ else
   echo "== character shading: skipped, no package at $shading_content/characters/postman (set EVIL_SHADING_CONTENT)"
 fi
 
+walk_package="${EVIL_WALK_PACKAGE:-/mnt/hdd/projects/turn-based-game-data/packages/postman}"
+if [ -f "$walk_package/character.json" ] && grep -q '"metres"' "$walk_package/character.json"; then
+  echo "== the street walked and its map (OrbitDemo --street), fed from code"
+  street_dir="$(mktemp -d)"
+  if ! EVIL_WALK_PACKAGE="$walk_package" bash scripts/street-shot.sh "$street_dir" > "$street_dir/check.log" 2>&1; then
+    cat "$street_dir/check.log" >&2
+    rm -rf "$street_dir"
+    exit 1
+  fi
+  grep -E "^(ok|FAIL)|^map: built|^walk: [0-9]|^street: [0-9]" "$street_dir/check.log"
+  rm -rf "$street_dir"
+else
+  echo "== the street: skipped, no character package with a walk clip at $walk_package (set EVIL_WALK_PACKAGE)"
+fi
+
 if command -v xdotool >/dev/null && command -v xvfb-run >/dev/null; then
   echo "== OrbitDemo driven with real keys and mouse"
   drive_log="$(mktemp)"

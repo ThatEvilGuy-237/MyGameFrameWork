@@ -18,4 +18,11 @@ internal sealed class MapAndBattle
     public ProbeScene Battle { get; }
 
     public string Hooks => string.Join(' ', Log);
+
+    public void BattleOverMap()
+    {
+        Scenes.Push(Map);
+        Scenes.Push(Battle);
+        Scenes.ApplyChanges();
+    }
 }

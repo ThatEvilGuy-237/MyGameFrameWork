@@ -9,6 +9,7 @@ public sealed class Material
 {
     private Texture? _texture;
     private bool _clearParts;
+    private bool _pictureGlows;
 
     public Material()
         : this(Color.White)
@@ -76,6 +77,37 @@ public sealed class Material
         {
             _texture = value;
             Native.AlbedoTexture = value?.Native;
+            GlowFromPicture();
+        }
+    }
+
+    public bool PictureGlows
+    {
+        get => _pictureGlows;
+        set
+        {
+            _pictureGlows = value;
+            GlowFromPicture();
+        }
+    }
+
+    public bool BothSides
+    {
+        get => Native.CullMode == BaseMaterial3D.CullModeEnum.Disabled;
+        set => Native.CullMode = value ? BaseMaterial3D.CullModeEnum.Disabled : BaseMaterial3D.CullModeEnum.Back;
+    }
+
+    public int Order
+    {
+        get => Native.RenderPriority;
+        set
+        {
+            if (value < Godot.Material.RenderPriorityMin || value > Godot.Material.RenderPriorityMax)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, $"Material.Order goes from {Godot.Material.RenderPriorityMin} to {Godot.Material.RenderPriorityMax}.");
+            }
+
+            Native.RenderPriority = value;
         }
     }
 
@@ -123,6 +155,25 @@ public sealed class Material
         material.Glow = color;
         material.GlowStrength = strength;
         return material;
+    }
+
+    public static Material GlowingPicture(Texture picture, float strength = 1f)
+    {
+        ArgumentNullException.ThrowIfNull(picture);
+        Material material = new Material(Color.Black);
+        material.Texture = picture;
+        material.ClearParts = true;
+        material.Glow = Color.White;
+        material.GlowStrength = strength;
+        material.PictureGlows = true;
+        return material;
+    }
+
+    private void GlowFromPicture()
+    {
+        bool fromPicture = _pictureGlows && _texture is not null;
+        Native.EmissionTexture = fromPicture ? _texture!.Native : null;
+        Native.EmissionOperator = fromPicture ? BaseMaterial3D.EmissionOperatorEnum.Multiply : BaseMaterial3D.EmissionOperatorEnum.Add;
     }
 
     private void ShowThrough()

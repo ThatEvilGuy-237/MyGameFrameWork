@@ -63,7 +63,7 @@ the folders do not change the namespace, so `using Evil.Engine.World;` still rea
 | Library | Folders |
 |---|---|
 | Core, Platform, Cameras, Audio | none: four or five files each |
-| Mathematics | `2D/` (rects, Transform2D, the transform stack, polygons, triangulation by an `EarClipper` that owns the polygon it cuts, the `SoftEdge` band that smooths a filled shape), `3D/` (Pose, Rotations, Bounds3, Ray3 with its `Interval` slabs, Orbit); `Angle`, `Smoothing` and the `Finite` validators at the root, used by both |
+| Mathematics | `2D/` (rects, Transform2D, the transform stack, polygons, triangulation by an `EarClipper` that owns the polygon it cuts, the `SoftEdge` band that smooths a filled shape), `3D/` (Pose, Rotations, Bounds3, Ray3 with its `Interval` slabs, Prism3, Orbit); `Angle`, `Smoothing` and the `Finite` validators at the root, used by both |
 | World | `Objects/` (WorldObject, MeshObject, ShapeObject), `Shapes/` (the seven shapes and `RoundShape` under Cylinder and Cone), `Materials/` (Material, Texture), `Models/` (Model, ModelPart) |
 | Characters | `Descriptions/` (the records a package's `character.json` is read into, and the reader), `Look/` (the three shaders: flat, two tones, line; a surface's material, its paint layers, the look of one part and of one character, the line's normals), `Rig/` (a loaded model file, binding a piece to the rig), `Skin/` (hiding covered patches, shapes set by clothing), `Clothing/` (what is worn, one piece per slot), `Clips/` (clips and the faces they show), `Files/` (how the library asks for a model file or a picture), `Shading/` (the three shadings, the key light, the game's choice and the node that makes each character follow it); `CharacterModel` at the root |
 | Lighting | `Lights/` (Light, Sun, Lamp, Spotlight), `Atmosphere/` (Atmosphere, the four backgrounds, Fog, ToneMapping) |
@@ -93,7 +93,9 @@ the folders do not change the namespace, so `using Evil.Engine.World;` still rea
 Each scene on the stack gets its own `World` (a `WorldObject` under `Worlds`), its own `Camera` inside it and its
 own `Atmosphere` shown through that camera.
 Popping a scene frees its world. A full scene hides the worlds below it; an overlay keeps them visible. The
-camera of the lowest visible scene is the one the screen shows.
+camera of the lowest visible scene is the one the screen shows. A scene set aside (`SetAside()`, 0.4.15) leaves the
+stack with its world kept and hidden, listed under the scene it was set aside from; pushed again it comes back with
+the same world, and it is freed with that scene ([[Decisions]] 103).
 
 ## Godot build notes
 

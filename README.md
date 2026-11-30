@@ -88,6 +88,7 @@ A library only uses lower numbers. A game references the `Evil.Engine` package a
 bash scripts/godot.sh samples/OrbitDemo     # the demo on a machine without a screen
 ./scripts/pack.sh                           # pack all twelve packages into the folder feed
 ./scripts/make-a-game-check.sh              # dotnet new evil-game from the feed: built, style-checked and run
+bash scripts/street-shot.sh <folder>        # a night street walked and its map on M, played from code (--software, --card)
 ```
 
 On a desktop, open `samples/OrbitDemo` in Godot 4.7.2 (.NET) and press play. Hover and click a pawn, then Move,

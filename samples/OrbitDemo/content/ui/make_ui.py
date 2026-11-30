@@ -112,10 +112,42 @@ def frame(u, v):
     return (62 * hatch, 44 * hatch, 36 * hatch, 1)
 
 
+def pool(u, v):
+    reach = min(1.0, math.hypot(u - 0.5, v - 0.5) / 0.5)
+    fall = 1.0 - reach
+    return (255, 255, 255, fall * fall * (3 - 2 * fall))
+
+
+def in_plate(u, v, inset):
+    x = abs(u - 0.5)
+    y = abs(v - 0.5)
+    half = 0.4 - inset
+    return x < half and y < half and x + y < half * 1.6
+
+
+def sign(u, v):
+    if not in_plate(u, v, 0.0):
+        for step in range(1, 9):
+            if in_plate(u, v, -0.012 * step):
+                return (240, 200, 110, 0.5 * (1 - step / 9.0))
+        return (240, 200, 110, 0)
+    if not in_plate(u, v, 0.03):
+        shine = 1.05 - 0.3 * v
+        return (226 * shine, 180 * shine, 86 * shine, 1)
+    if abs(u - 0.5) < 0.035 and 0.3 < v < 0.62 or abs(u - 0.5) < 0.035 and 0.66 < v < 0.72:
+        return (238, 226, 196, 1)
+    grain = 0.94 if int(v * 90) % 3 == 0 else 1.0
+    return (120 * grain, 28 * grain, 26 * grain, 1)
+
+
 which = sys.argv[1]
 if which == "emblem":
     write_png(sys.argv[2], 256, render(256, emblem))
 elif which == "frame":
     write_png(sys.argv[2], 96, render(96, frame))
+elif which == "pool":
+    write_png(sys.argv[2], 128, render(128, pool))
+elif which == "sign":
+    write_png(sys.argv[2], 256, render(256, sign))
 else:
-    sys.exit("use: make_ui.py emblem|frame <file.png>")
+    sys.exit("use: make_ui.py emblem|frame|pool|sign <file.png>")

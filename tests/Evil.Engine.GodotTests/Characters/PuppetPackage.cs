@@ -24,6 +24,20 @@ internal sealed class PuppetPackage
 
     public string Folder { get; }
 
+    public void Refuses(string from, string to, params string[] because)
+    {
+        string told = Path.Combine(Folder, "character.json");
+        File.WriteAllText(told, File.ReadAllText(told).Replace(from, to));
+        ContentLibrary content = new ContentLibrary(Root);
+        void Load() => content.Character("puppet");
+        foreach (string part in because)
+        {
+            Check.Throws<InvalidDataException>(Load, part);
+        }
+
+        content.Close();
+    }
+
     private static void WriteBody(string path)
     {
         Godot.Node3D root = new Godot.Node3D();

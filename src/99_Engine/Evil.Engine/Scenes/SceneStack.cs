@@ -11,6 +11,7 @@ public sealed class SceneStack
 {
     private readonly List<Scene> _scenes = [];
     private readonly Queue<SceneChange> _pending = new Queue<SceneChange>();
+    private readonly Dictionary<Scene, List<Scene>> _aside = new Dictionary<Scene, List<Scene>>();
     private readonly GameContext? _game;
     private readonly WorldObject _worlds;
 
@@ -36,6 +37,10 @@ public sealed class SceneStack
 
     public void Pop() => _pending.Enqueue(new SceneChange(SceneChangeKind.Pop, null));
 
+    public void SetAside() => _pending.Enqueue(new SceneChange(SceneChangeKind.SetAside, null));
+
+    public bool IsSetAside(Scene scene) => Owner(scene) is not null;
+
     public void Switch(Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -54,6 +59,10 @@ public sealed class SceneStack
                     break;
                 case SceneChangeKind.Pop:
                     RemoveTop();
+                    Current?.RunResume();
+                    break;
+                case SceneChangeKind.SetAside:
+                    PutTopAside();
                     Current?.RunResume();
                     break;
                 case SceneChangeKind.Switch:
@@ -97,6 +106,7 @@ public sealed class SceneStack
         _pending.Clear();
         for (int i = _scenes.Count - 1; i >= 0; i--)
         {
+            EndAside(_scenes[i]);
             _scenes[i].RunExit();
             _scenes[i].Detach();
         }
@@ -106,6 +116,12 @@ public sealed class SceneStack
 
     private void Add(Scene scene)
     {
+        if (Owner(scene) is Scene owner)
+        {
+            BringBack(scene, owner);
+            return;
+        }
+
         if (_scenes.Contains(scene))
         {
             throw new InvalidOperationException($"{scene.GetType().Name} is already on the scene stack. A scene object can be there once: make a new one to show it again.");
@@ -131,10 +147,71 @@ public sealed class SceneStack
 
         Scene top = _scenes[^1];
         _scenes.RemoveAt(_scenes.Count - 1);
-        top.RunExit();
-        top.Root!.Destroy();
-        top.Detach();
+        End(top);
         RefreshViews();
+    }
+
+    private void End(Scene scene)
+    {
+        EndAside(scene);
+        scene.RunExit();
+        scene.Root!.Destroy();
+        scene.Detach();
+    }
+
+    private void EndAside(Scene owner)
+    {
+        if (_aside.Remove(owner, out List<Scene>? kept))
+        {
+            foreach (Scene scene in kept)
+            {
+                End(scene);
+            }
+        }
+    }
+
+    private void PutTopAside()
+    {
+        if (_scenes.Count < 2)
+        {
+            throw new InvalidOperationException("Scenes.SetAside() needs a scene below the top one to go back to. Pop() ends the last scene; Game.Exit() ends the game.");
+        }
+
+        Scene top = _scenes[^1];
+        _scenes.RemoveAt(_scenes.Count - 1);
+        top.RunPause();
+        top.Root!.Visible = false;
+        Scene owner = _scenes[^1];
+        if (!_aside.TryGetValue(owner, out List<Scene>? kept))
+        {
+            kept = [];
+            _aside[owner] = kept;
+        }
+
+        kept.Add(top);
+        RefreshViews();
+    }
+
+    private void BringBack(Scene scene, Scene owner)
+    {
+        _aside[owner].Remove(scene);
+        _scenes.Add(scene);
+        scene.View!.KeepRoom(_game?.Display.SideRoom ?? 0f);
+        RefreshViews();
+        scene.RunResume();
+    }
+
+    private Scene? Owner(Scene scene)
+    {
+        foreach (KeyValuePair<Scene, List<Scene>> pair in _aside)
+        {
+            if (pair.Value.Contains(scene))
+            {
+                return pair.Key;
+            }
+        }
+
+        return null;
     }
 
     private void RefreshViews()

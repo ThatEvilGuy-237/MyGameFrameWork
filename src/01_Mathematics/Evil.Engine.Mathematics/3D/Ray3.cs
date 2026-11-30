@@ -31,6 +31,17 @@ public readonly record struct Ray3
         return inside.Start;
     }
 
+    public float? Intersect(Prism3 prism)
+    {
+        Interval inside = Interval.Ahead.Overlap(Under(Vector3.UnitY, prism.Height / 2f)).Overlap(Under(-Vector3.UnitY, prism.Height / 2f));
+        for (int side = 0; side < prism.Sides && !inside.IsEmpty; side++)
+        {
+            inside = inside.Overlap(Under(prism.Normal(side), prism.Apothem));
+        }
+
+        return inside.IsEmpty ? null : inside.Start;
+    }
+
     public float? IntersectPlane(Vector3 pointOnPlane, Vector3 normal)
     {
         Finite.Point(pointOnPlane, "The plane's point");
@@ -71,6 +82,21 @@ public readonly record struct Ray3
 
         float near = closestAlong - halfChord;
         return near >= 0f ? near : 0f;
+    }
+
+    private Interval Under(Vector3 normal, float distance)
+    {
+        float start = Vector3.Dot(normal, Origin);
+        float speed = Vector3.Dot(normal, Direction);
+        if (MathF.Abs(speed) < 1e-9f)
+        {
+            return start <= distance ? Interval.Everywhere : Interval.Nowhere;
+        }
+
+        float crossing = (distance - start) / speed;
+        return speed > 0f
+            ? new Interval(float.NegativeInfinity, crossing)
+            : new Interval(crossing, float.PositiveInfinity);
     }
 
     private Interval Slab(Bounds3 box, int axis)

@@ -11,12 +11,14 @@ public sealed class CharacterClips
     private readonly IReadOnlyDictionary<string, ClipDescription> _told;
     private readonly AnimationPlayer? _player;
     private readonly string _source;
+    private readonly float _scale;
     private string? _held;
 
-    internal CharacterClips(AnimationPlayer? player, IReadOnlyDictionary<string, ClipDescription> told, string source)
+    internal CharacterClips(AnimationPlayer? player, IReadOnlyDictionary<string, ClipDescription> told, float scale, string source)
     {
         _player = player;
         _told = told;
+        _scale = scale;
         _source = source;
         foreach (KeyValuePair<string, ClipDescription> clip in told)
         {
@@ -28,6 +30,7 @@ public sealed class CharacterClips
                 throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture, $"Character: the clip '{clip.Key}' of {source} is {animation.Length:0.00} s long in its body file, its description says {clip.Value.Seconds:0.00} s."));
             }
 
+            RequireWalk(clip.Key, clip.Value);
             animation.LoopMode = clip.Value.Loops ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
             _faces[clip.Key] = new FaceTrack(clip.Value.Faces);
         }
@@ -51,6 +54,14 @@ public sealed class CharacterClips
 
     public float Blend { get; set; } = 0.25f;
 
+    public float Speed
+    {
+        get => Player.SpeedScale;
+        set => Player.SpeedScale = float.IsFinite(value)
+            ? value
+            : throw new ArgumentException($"Clips.Speed of {_source} must be a finite number, got {value}.", nameof(value));
+    }
+
     internal string Face => (Current ?? _held) is string clip ? _faces[clip].At((float)Player.CurrentAnimationPosition) : FaceTrack.Neutral;
 
     private AnimationPlayer Player => _player ?? throw new InvalidOperationException($"Character: {_source} came without animations.");
@@ -60,6 +71,8 @@ public sealed class CharacterClips
     public float Seconds(string name) => Told(name).Seconds;
 
     public bool Loops(string name) => Told(name).Loops;
+
+    public float Metres(string name) => Told(name).Metres * _scale;
 
     public void Play(string name) => Play(name, 0f);
 
@@ -97,6 +110,14 @@ public sealed class CharacterClips
         }
 
         return seconds;
+    }
+
+    private void RequireWalk(string name, ClipDescription clip)
+    {
+        if (clip.Metres != 0f && !(clip.Loops && clip.Metres > 0f && float.IsFinite(clip.Metres)))
+        {
+            throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture, $"Character: the clip '{name}' of {_source} carries the figure {clip.Metres} metres a loop, but only a clip that loops carries it forward, by more than 0."));
+        }
     }
 
     private ClipDescription Told(string name) =>

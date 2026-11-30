@@ -67,6 +67,10 @@ A click on the body or on the unit itself finds the unit with `hit.Target.SelfOr
 | `Cone` | `new Cone(radius, height, color)` |
 | `Capsule` | `new Capsule(radius, height, color)`; the height includes both round ends |
 | `Torus` | `new Torus(innerRadius, outerRadius, color)`: a ring lying flat (around `Y`), the hole is `innerRadius` wide, the ring reaches `outerRadius` |
+| `Prism` | `new Prism(sides, radius, height, color)`: an upright block with 3 to 64 flat sides, its middle on its `Position` as a `Box` has (an eight-sided stone on the ground is `new Prism(8, 2.1f, 0.3f, stone)` at a height of 0.15); `radius` goes from the middle to a corner, a side faces `-Z`; `Sides`, `Radius`, `Height` can change, `Shape` is its `Prism3` (see [[Mathematics]]) |
+
+Every face of a `Prism` is flat (each side lit as one tone), its top and bottom too; a `Cylinder` is round. A
+`Prism` is picked by its real shape, so a ray past one of its corners misses it.
 
 Shapes and model parts are both `MeshObject`s: they share `CastsShadow`, `Pickable` and `LocalBounds`, and both
 can be picked (see [[Input]]). Every shape also has `Color` and `Material`. Sizes are checked before anything is created, so a bad
@@ -89,6 +93,10 @@ shape. A `Material` can also be shared on purpose: give ten pillars the same `st
 | `Material.Matte`, `Shiny`, `Metal`, `Glowing` | ready-made starting points |
 | `Texture`, `TextureScale` | an image on the surface (see [[Content]]); scale above 1 tiles it |
 | `ClearParts` | the texture's clear parts are left out, so what lies under it shows through (a chalk ring on a floor); off by default, when a picture's alpha is ignored as before. It makes the material see-through, as a `Color` with alpha does (below) |
+| `PictureGlows` | the glow takes the texture's colours: each pixel glows in its own colour times `Glow`, at `GlowStrength`. Off by default, when the glow is one colour all over (since 0.4.15) |
+| `BothSides` | both sides of each face are drawn, so a picture standing in the world is seen from in front and from behind (from behind it is mirrored). Off by default: only the front (since 0.4.15) |
+| `Order` | the order in which see-through things are drawn, -128 to 127, 0 by default: a higher order is drawn later, so it lies on top, whatever the distance (since 0.4.15; see "One picture over another") |
+| `Material.GlowingPicture(picture, strength)` | a picture that lights itself: no colour of its own (black), its clear parts left out, its own colours glowing at `strength` (1 by default). Lamps and the `Sun` do not change it; haze does (since 0.4.15) |
 
 The texture of every `Material` is filtered anisotropically (since 0.4.11), so shapes and model parts painted with
 a `Material` keep their thin lines when seen at a low angle, such as a ring lying on the floor seen from a fight
@@ -128,6 +136,53 @@ on it hide the part behind them, and it takes the shadows that fall on it as the
 below 1 fades the whole picture (0.45 for a faint ring). Two pictures laid round one centre (a ring and its glow)
 lie in the order of their lift; pictures with other centres are ordered by their centres (see "See-through
 materials").
+
+### A sign that glows, seen from both sides
+
+```csharp
+Material lit = Material.GlowingPicture(Game.Content.Texture("ui/signs/fight-lit.png"), 1.4f);
+lit.BothSides = true;
+lit.Order = 5;
+Floor sign = World.Add(new Floor(new Vector2(1.5f, 1.5f), Color.White));
+sign.Material = lit;
+sign.Rotation = new Vector3(90f, 0f, 0f);
+sign.Position = new Vector3(5.9f, 3.35f, -12.5f);
+```
+
+A `Floor` turned by 90 degrees around `X` stands up and faces `+Z`, the picture upright. Glowing, it shows its own
+colours in the dark: the drawing test `AGlowingPictureShowsItsOwnColoursInTheDark` draws a half green, half clear
+picture in a world without light and finds the green at full strength and the world behind where the picture is clear.
+With `Atmosphere.Glow` above 0 its bright parts bloom. Seen from behind, a picture with `BothSides` is mirrored: hang
+two back to back when it must read the right way from both sides.
+
+### One picture over another
+
+See-through things are drawn after the solid ones, farthest middle first (above). `Order` comes before that: every
+see-through thing with a higher order is drawn after every one with a lower order, wherever they are. A soft pool of
+light lying on the ground and a lit path or a chalk ring lying over it keep their order whatever the camera does:
+
+```csharp
+pool.Material.Order = 0;
+ring.Material.Order = 1;
+```
+
+> [!warning] The order is for every see-through thing in view
+> A see-through thing writes no depth, so one drawn later is laid over it even where it is farther away. A sign
+> standing in front of a pool of light with order 3 has the pool drawn over it unless its own order is 3 or more:
+> give standing pictures (signs, labels in the world) the highest order of the scene, and the pictures lying on the
+> ground the lower ones. Measured in `ASeeThroughThingWithAHigherOrderLiesOnTop`: two cards lying on one height, the
+> one whose middle is nearer on top at the same order, the farther one on top once its order is higher.
+
+![[r40-street.png]]
+
+The engine's street demo (`OrbitDemo --street`, software Vulkan with the Mobile renderer): fronts, lit windows, the
+El and its ties as `Box`es, pools of light lying on the ground in their order, glowing signs with `BothSides` seen down
+the street, haze from 14 to 70, the hero walking at the speed of his feet, the label held over the sign with
+`WorldToScreen`.
+
+A change to `Unshaded`, `BothSides`, `ClearParts`, `PictureGlows` or to having a texture or not shows from the next
+frame on: Godot makes the material's shader again at the end of the frame. Colours, `Glow`, `GlowStrength`,
+`Roughness`, `Metallic` and `Order` change at once.
 
 ## Models
 

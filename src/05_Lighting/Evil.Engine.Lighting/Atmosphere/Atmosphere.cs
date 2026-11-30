@@ -81,9 +81,13 @@ public sealed class Atmosphere
             Native.FogEnabled = value is not null;
             if (value is not null)
             {
+                Native.FogMode = value.IsBetween ? Godot.Environment.FogModeEnum.Depth : Godot.Environment.FogModeEnum.Exponential;
                 Native.FogLightColor = value.Color.ToGodot();
                 Native.FogDensity = Math.Max(0f, value.Density);
                 Native.FogSkyAffect = 0.25f;
+                Native.FogDepthBegin = value.From;
+                Native.FogDepthEnd = value.To;
+                Native.FogDepthCurve = 1f;
             }
         }
     }

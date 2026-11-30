@@ -1,12 +1,38 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.15 (November 2026)
+
+For the turn-based game's road, walked: a night street you walk through in third person and the city's map on M. A
+game built for 0.4.14 builds unchanged and looks the same.
+
+**New**
+
+| What | Where |
+|---|---|
+| `Prism`: an upright block with 3 to 64 flat sides, `new Prism(8, 2.1f, 0.3f, stone)` for an eight-sided stone; a side faces `-Z`; picked by its real shape. Its maths is `Prism3` with `Ray3.Intersect(prism)` | [[World]], [[Mathematics]] |
+| `Fog.Between(color, from, to)`: haze that leaves everything nearer than `from` alone and is all of its colour from `to` on (Godot's depth fog) | [[Lighting]], "Haze between two distances" |
+| `Material.GlowingPicture(picture, strength)` and `Material.PictureGlows`: a picture that glows in its own colours (a lit sign at night) | [[World]], "A sign that glows, seen from both sides" |
+| `Material.BothSides`: both sides of each face drawn (a sign seen from up and down the street) | [[World]] |
+| `Material.Order`: the order of see-through things, a higher order on top whatever the distance (pictures lying on one another) | [[World]], "One picture over another" |
+| `Clips.Metres(name)`: how far one loop of a walking clip carries the character, from its package; `Clips.Speed`: the clips' playing speed, negative backwards | [[Characters]], "Walking at the speed of the feet" |
+| `Game.Scenes.SetAside()` and `IsSetAside(scene)`: the top scene leaves the stack but keeps its world; pushed again it comes back as it was (`Resume()`, not `Enter()`). A map opened and closed with M is built once | [[Scenes]], "A scene you come back to" |
+| `OrbitDemo --street <package>` and `scripts/street-shot.sh`: a night street and its map built from these pieces, walked by input fed from code | [[Run the Sample]] |
+
+**Changed behaviour**: a character package that gives `"metres"` to a clip that does not loop, or 0 or less, is
+refused when it is loaded (the turn-based game's packages give it to their `walk` loops only).
+
+**Checks**: pure tests for `Prism3` and the ray (300 seeded rays against 300 seeded prisms, each hit on the surface
+with nothing of the prism before it); Godot tests for the stone's mesh, the fog's settings, the materials and the
+walking clip; drawing tests that read Godot's picture for the haze, the order, both sides, the glowing picture and the
+stone's faces; the street in `check.sh` when a package with a walk clip is there.
 
 ## 0.4.14 (November 2026)
 

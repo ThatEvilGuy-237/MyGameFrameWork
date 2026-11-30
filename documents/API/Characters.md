@@ -67,7 +67,29 @@ piece is worn, and undoes both when it comes off.
 | `Then(name)` | plays this clip when the current one ends: `Play("guard-enter")`, `Then("guard")` |
 | `Current` | the clip that plays, `null` when none does |
 | `Seconds(name)`, `Loops(name)` | what the package says about a clip |
+| `Metres(name)` | how far one loop of a walking clip carries the character, at scale 1 (the package's `"metres"` times its `"scale"`, as `Height` is); 0 for a clip that does not walk (since 0.4.15) |
 | `Blend` | seconds to cross from one clip into the next, 0.25 at first |
+| `Speed` | how fast the clips play: 1 as made, 0.5 at half speed, 0 stands still, -1 backwards (a walk played for a step back). For every clip of this character (since 0.4.15) |
+
+### Walking at the speed of the feet
+
+A walking clip is a walk on the spot: the game moves the character. The package says how far one loop carries it
+(`"walk": {"seconds": 2.8, "loops": true, "metres": 4.899}`, measured by the export on the balls of the feet while
+they are down), so the game moves it as fast as its feet go and they do not slide:
+
+```csharp
+CharacterModel hero = World.Add(Game.Content.Character("characters/postman"));
+float speed = hero.Clips.Metres("walk") / hero.Clips.Seconds("walk") * hero.Scale.Y;
+hero.Clips.Play("walk");
+hero.Position += hero.Forward * (speed * time.DeltaSeconds);
+```
+
+Standing still again is `hero.Clips.Play("stand")`: the two loops cross in `Blend` seconds. A step back is the walk
+with `Clips.Speed = -1f` and the character moved the other way at the same speed; set `Speed` back to 1 for the next
+clip. Only a loop carries a character: a package that gives `"metres"` to a clip that does not loop, or 0 or less,
+is refused when it is loaded, with the clip's name. The turn-based game's four heroes have a `walk` since their packages were exported
+again on 2026-11-29 (in `turn-based-game-data/packages`, not yet in the game's content): the Postman 4.899 m a loop of
+2.8 s (1.75 m/s), Angus 4.319 m in 3.2 s at scale 1.06, Albright the same at 0.95, Beatrice 2.184 m in 2.8 s at 0.9.
 
 A clip moves the bones and the shapes of the face. It also names the face to show at each moment (a blink, a
 frown): the engine swaps the eye and face pictures at those moments.

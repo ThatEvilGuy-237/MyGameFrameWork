@@ -10,6 +10,11 @@ public partial class Main : GameMain
             return ShadingDemo(options);
         }
 
+        if (options.WalkPackage is not null)
+        {
+            return StreetDemo(options);
+        }
+
         Scene first = options.Art ? new ArtScene() : new OrbitScene(options);
         WindowSettings window = new WindowSettings("Evil Engine orbit demo", 1280, 720, ScalesWithWindow: options.FeedFolder is not null);
         GameBuilder builder = GameBuilder.Create(window)
@@ -23,6 +28,17 @@ public partial class Main : GameMain
         }
 
         return builder.Build();
+    }
+
+    private static GameHost StreetDemo(SampleOptions options)
+    {
+        string shots = options.CapturePath ?? throw new ArgumentException("--street needs --capture <file.png>: the walk saves its pictures next to it.");
+        StreetWalk walk = new StreetWalk(options.WalkPackage!, shots);
+        return GameBuilder.Create(new WindowSettings("Evil Engine street demo", 1280, 720, ScalesWithWindow: true))
+            .Graphics(new GraphicsSettings(EdgeSmoothing.X4, PictureSmoothing.Off, 1.5f))
+            .Content("res://content")
+            .Start(new StreetScene(walk))
+            .Build();
     }
 
     private static GameHost ShadingDemo(SampleOptions options)

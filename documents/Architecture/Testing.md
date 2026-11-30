@@ -12,7 +12,7 @@ No test framework package, so nothing waits on the package approval list.
 |---|---|---|---|
 | `tests/Evil.Engine.Tests` | plain .NET | Core and Mathematics (no Godot) | `dotnet tests/Evil.Engine.Tests/bin/Debug/net10.0/Evil.Engine.Tests.dll [filter]` |
 | `tests/Evil.Engine.GodotTests` | inside Godot, headless | every wrapper against real Godot nodes: world objects, shapes, camera, sun, scene worlds, builder | `bash scripts/godot.sh --headless tests/Evil.Engine.GodotTests -- [filter]` |
-| the same project, drawing pass | inside Godot under xvfb, Compatibility renderer | what rests on Godot's drawing, read back from the picture: how far a text outline reaches, a faded outlined word as one picture | `bash scripts/godot.sh tests/Evil.Engine.GodotTests -- --drawing [filter]` |
+| the same project, drawing pass | inside Godot under xvfb, Compatibility renderer | what rests on Godot's drawing, read back from the picture: how far a text outline reaches, a faded outlined word as one picture, the haze, the order of see-through things, both sides, a glowing picture, a stone's faces | `bash scripts/godot.sh tests/Evil.Engine.GodotTests -- --drawing [filter]` |
 
 The Godot suite is a small Godot project. Its main node runs every test, prints `pass` / `FAIL` lines and quits
 with exit code 0 (all passed), 1 (a test failed) or 2 (the runner broke). A planted failing test was checked to
@@ -32,6 +32,16 @@ waiting for a frame. `TextPictureTests` measures an outline's reach as the lit w
 (3.00 pixels for `Outline: 3f`, 6.00 in a group scaled twice), and compares a faded outlined word with a faded plain
 one pixel by pixel. Each was seen to fail with its fault planted: the outline of 0.4.11 (1.5 pixels), outlined text
 drawn as in 0.4.12 (53.5 of 255 off inside the letters), a sheet that forgets its group's move.
+
+`RenderedWorld` (0.4.15) does the same for the 3D world: a `SubViewport` with a world of its own, a `Camera` and an
+`Atmosphere` with no light and a black sky; `Middle()` reads the pixel in the middle and `Picture()` the whole picture.
+`StreetDrawingTests` reads the haze at three distances, the order of two see-through cards, a card from behind, a
+glowing picture in the dark and a stone's top under a light from above. Two things Godot does at the end of a frame
+must be done or avoided in such a test, because the whole pass runs inside one frame: nodes are moved only when the
+frame flushes their transforms, so `RenderedWorld` settles every node's transform before it draws (without it the
+camera still stood inside the shapes and every test saw only the sky); and a material makes its shader again only at
+the end of a frame, so a test gives a shape a material that is whole (`Unshaded`, `BothSides` set before) instead of
+changing a shader feature of one already drawn (which drew the old, lit shader: black, without light).
 
 A test that expects a call to fail names it: `void ZoomToNothing() => orbit.Zoom(0f);` then
 `Check.Throws<ArgumentOutOfRangeException>(ZoomToNothing, "factor above 0");`, never an anonymous `() =>`.

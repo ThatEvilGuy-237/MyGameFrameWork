@@ -494,3 +494,35 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   picture), so the run points at the blue pawn's lower body; and a frame saved beside a side room is 1920 by 863, the
   picture without its bars ([[Screen]]). 100 pure, 185 Godot and 3 drawing
   tests. ![[orbit-fed.png]]
+- 2026-11-30 R40: **The walked street and its map (0.4.15).** The turn-based game's road is walked (owner, 29 November:
+  "3 d ... in a random citty pace ... map that shows all doors ... with like M button ... then literally walk to one of
+  the doors"; its `doc/art/ui/road.md` sections 2.1 and 2.2, `frame-7-walking.png` and `frame-8-the-map.png`). Every
+  need of the street and the map was checked against the engine; most were there (keys held and pressed, fed from
+  code; a camera placed and aimed every frame and eased with `Smoothing.Toward`; boxes and flat rectangles; glowing
+  colours; pictures with clear parts lying on the ground; scene lights that leave characters alone; two clips that
+  cross; `WorldToScreen`, `CanSee` and `Pick`; the overlay over the 3D view). Added: `Prism`, a block with flat sides
+  for the map's eight-sided stones, picked by its real shape through the pure `Prism3` ([[Decisions]] 97);
+  `Fog.Between(color, from, to)`, Godot's depth fog, for the haze from 14 to 70 (98); `Material.GlowingPicture` and
+  `PictureGlows` for signs that glow in their own colours: Godot adds the glow colour to the picture unless told to
+  multiply, and the first test turned a green sign white (99); `Material.BothSides`; `Material.Order` for pictures lying
+  on one another, with the hazard that a see-through thing drawn later lies over one in front of it, so standing signs
+  take the highest order (100); `Clips.Metres(name)` from the packages' new `"metres"` (the character project exported
+  the four heroes' walks on 29 November: the Postman 4.899 m a loop of 2.8 s) and `Clips.Speed` for a step back (101,
+  102); `Scenes.SetAside()`: the map is built once and comes back as it was, instead of 134 to 223 ms of building on every
+  M (103). Found on the way: Godot moves a node only when the frame flushes its transforms, so a drawing test that places a camera inside
+  `_Ready` saw only the sky until it settles the transforms itself; and Godot makes a material's shader again only at
+  the end of a frame, so a test changes no shader feature of a material already drawn; Mobile and Compatibility light
+  one thing with eight lamps at most (a floor under twelve lamps: 8 lit, in twelve pieces: 12; Forward+ 12), so the
+  street's roadway is cut into pieces ([[Lighting]]); with the art note's map camera (33 up, 44 back, 33 degrees) the
+  ground seen runs from 19.5 nearer to 44.9 farther than the point looked at, so the start and row 1 fall below the
+  picture when it looks at the middle of seven rows. Tried and left out: Godot's debanding against rings in the lamp
+  light on dark fronts on the Mobile renderer; it adds its noise (713 against 32 colour changes along three rows) but
+  the rings are steps made inside the Mobile renderer's own picture, before the filter, and stay. Measured and left as it is: hundreds of separate solids
+  (600 cost about 24 ms a frame more on this server's software renderer with nothing else, an upper bound that
+  includes the rasterizing). `OrbitDemo --street`
+  builds a night street (296 solids and pictures, seven lamps, three doors, the El) and its map (521, three dressed
+  Postmen) from these pieces only and walks them from code; `scripts/street-shot.sh` checks the walk's speed, the
+  sign's own red, the label over it, the place under the pointer and that the map was built once; in `check.sh` when
+  a package with a walk clip is there. Pictures from software Vulkan with the
+  Mobile renderer (the graphics card was held for modeling). 104 pure, 195 Godot and 8 drawing tests.
+  ![[r40-street.png]] ![[r40-map.png]]

@@ -185,14 +185,7 @@ internal static class CharacterTests
     [Test]
     public static void AClipThatIsNotAsLongAsItsDescriptionSaysIsRefused()
     {
-        PuppetPackage package = new PuppetPackage();
-        string told = Path.Combine(package.Folder, "character.json");
-        File.WriteAllText(told, File.ReadAllText(told).Replace("\"wave\": {\"seconds\": 1.0", "\"wave\": {\"seconds\": 4.0"));
-        ContentLibrary content = new ContentLibrary(package.Root);
-        void Load() => content.Character("puppet");
-        Check.Throws<InvalidDataException>(Load, "the clip 'wave' of");
-        Check.Throws<InvalidDataException>(Load, "1.00 s long in its body file, its description says 4.00 s");
-        content.Close();
+        new PuppetPackage().Refuses("\"wave\": {\"seconds\": 1.0", "\"wave\": {\"seconds\": 4.0", "the clip 'wave' of", "1.00 s long in its body file, its description says 4.00 s");
     }
 
     [Test]

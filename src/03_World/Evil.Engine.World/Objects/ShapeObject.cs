@@ -7,7 +7,7 @@ public abstract class ShapeObject : MeshObject
 {
     private Material _material;
 
-    private protected ShapeObject(PrimitiveMesh mesh, Color color)
+    private protected ShapeObject(Mesh mesh, Color color)
         : base(Holding(mesh))
     {
         Mesh = mesh;
@@ -32,9 +32,9 @@ public abstract class ShapeObject : MeshObject
         set => _material.Color = value;
     }
 
-    private protected PrimitiveMesh Mesh { get; }
+    private protected Mesh Mesh { get; }
 
-    private static MeshInstance3D Holding(PrimitiveMesh mesh)
+    private static MeshInstance3D Holding(Mesh mesh)
     {
         MeshInstance3D instance = new MeshInstance3D();
         instance.Mesh = mesh;

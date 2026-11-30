@@ -108,7 +108,8 @@ against Godot's own maths.
 | `Bounds3(Min, Max)` | an axis-aligned box: `Contains`, `Intersects`, `Encapsulate`, `Union`, `FromCenter`, `FromPoints` |
 | `Orbit.PoseFor(target, yaw, pitch, distance)` | where an orbiting camera sits and how it faces (see [[Cameras]]) |
 | `Smoothing.Toward(current, goal, sharpness, seconds)` | glide towards a goal, the same at any frame rate |
-| `Ray3(origin, direction)` | `Intersect(bounds)`, `IntersectPlane(point, normal)`, `IntersectSphere(center, radius)`; distances, `null` on a miss |
+| `Ray3(origin, direction)` | `Intersect(bounds)`, `Intersect(prism)`, `IntersectPlane(point, normal)`, `IntersectSphere(center, radius)`; distances, `null` on a miss, 0 when the ray starts inside |
+| `Prism3(sides, radius, height)` | an upright block with 3 to 64 flat sides round the origin, from `-height / 2` to `height / 2`: `Sides`, `Radius` (middle to corner), `Height`, `Apothem` (middle to side), `Normal(side)` (side 0 faces `-Z`, the next ones turn left), `Corner(index, top)`, `Bounds`. The shape of the world's `Prism` |
 
 ```csharp
 Pose sun = Pose.Identity.TurnedY(90f);

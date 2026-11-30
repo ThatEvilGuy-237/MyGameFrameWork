@@ -45,11 +45,62 @@ These are `protected`: they belong to the scene. They throw a clear error when u
 | `Content` | models, textures, fonts and sounds from the content folder (see [[Content]]) |
 | `Characters` | the shading of every character and the way their key light falls (see [[Characters]]) |
 | `Display` | window title, size, full screen (see [[Screen]]) |
-| `Scenes` | the stack: `Push(scene)`, `Pop()`, `Switch(scene)`, `Current`; changes happen after the frame's updates |
+| `Scenes` | the stack: `Push(scene)`, `Pop()`, `Switch(scene)`, `SetAside()`, `IsSetAside(scene)`, `Current`; changes happen after the frame's updates (see "A scene you come back to") |
 | `Time`, `ScreenSize` | this frame's time and the screen size in pixels |
 | `Arguments` | what the game was started with after Godot's own arguments: `godot --path game -- --tour shots` gives `--tour` and `shots`; empty when none were given. `Main` reads the same list as `Arguments` in `CreateGame`, before the first scene |
 | `Exit()`, `Exit(code)` | quit after this frame, with exit code 0 or the code given (0 to 125, anything else throws); the first code given is kept, so a later `Exit()` does not turn a failure into success. Frames asked for with `CaptureFrame` are saved first. `ExitCode` says which code the game will quit with |
 | `CaptureFrame(path)` | saves the next frame as a picture (see [[Screen]]) |
+
+## A scene you come back to
+
+A street you walk and its map on M are two 3D scenes, each with its own world, camera and haze. Push the map over
+the street and the street stays built under it (paused, hidden). Close the map with `SetAside()` instead of `Pop()`
+and the map stays built too: pushed again, it comes back as it was, with `Resume()` and not `Enter()`.
+
+```csharp
+internal sealed class StreetScene(RoadWalk road) : Scene
+{
+    private MapScene? _map;
+
+    protected override void Update(GameTime time)
+    {
+        if (Game.Keyboard.WasPressed(Key.M))
+        {
+            _map ??= new MapScene(road);
+            Game.Scenes.Push(_map);
+        }
+    }
+}
+
+internal sealed class MapScene(RoadWalk road) : Scene
+{
+    protected override void Update(GameTime time)
+    {
+        if (Game.Keyboard.WasPressed(Key.M))
+        {
+            Game.Scenes.SetAside();
+        }
+    }
+}
+```
+
+| Call | What |
+|---|---|
+| `SetAside()` | the top scene leaves the stack like `Pop()`, and the one below gets `Resume()`; but the top scene keeps its world, hidden, and gets `Pause()`, not `Exit()` |
+| `Push(scene)` of a scene set aside | it comes back on top as it was: the same world, shown, its own camera on screen, `Resume()`. The one it covers gets `Pause()` |
+| `IsSetAside(scene)` | it is kept off the stack, waiting to come back |
+
+![[r40-map.png]]
+
+The street demo's map: eight-sided `Prism` stones in rows, signs leaning back to the camera, lit paths from the start,
+the party on the start stone, the El along the left. The place under the pointer is found with `Pick` and
+`SelfOrAncestor<MapPlace>()` and lit; its label is held over its sign.
+
+A scene set aside belongs to the scene it was set aside from: when that one leaves the stack (`Pop()` or `Switch`),
+the one set aside ends with it (`Exit()`, its world freed), and so do all at the end of the game. `SetAside()` with
+one scene on the stack throws: there is nothing to come back to. The engine's street demo (`OrbitDemo --street`)
+builds its map once and opens it twice: measured on the server, the map with 521 solids and pictures and three
+dressed characters took 134 to 223 ms to build (several frames), and showing it again builds nothing.
 
 ## Helper classes
 

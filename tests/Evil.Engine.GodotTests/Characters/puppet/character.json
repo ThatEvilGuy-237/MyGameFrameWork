@@ -37,7 +37,7 @@
  },
  "outfits": {"dressed": ["hat", "scarf"]},
  "clips": {
-  "stand": {"seconds": 2.0, "loops": true, "faces": [{"second": 0.0, "expression": "neutral"}, {"second": 1.0, "expression": "blink"}]},
+  "stand": {"seconds": 2.0, "loops": true, "metres": 1.5, "faces": [{"second": 0.0, "expression": "neutral"}, {"second": 1.0, "expression": "blink"}]},
   "wave": {"seconds": 1.0, "loops": false, "faces": [{"second": 0.0, "expression": "neutral"}]}
  },
  "pictures": {

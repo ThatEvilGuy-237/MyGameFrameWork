@@ -51,9 +51,7 @@ internal static class SceneStackTests
     {
         using Stage stage = Stage.Open();
         MapAndBattle game = new MapAndBattle(stage);
-        game.Scenes.Push(game.Map);
-        game.Scenes.Push(game.Battle);
-        game.Scenes.ApplyChanges();
+        game.BattleOverMap();
         WorldObject battleWorld = game.Battle.OwnWorld;
         game.Scenes.Pop();
         game.Scenes.ApplyChanges();

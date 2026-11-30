@@ -29,7 +29,7 @@ public sealed class CharacterModel : WorldObject
             }
 
             _wardrobe = new Wardrobe(told, files, body, _look);
-            Clips = new CharacterClips(body.Player, told.Clips, files.Source);
+            Clips = new CharacterClips(body.Player, told.Clips, told.Scale, files.Source);
             _faces = new FaceTicker(Clips, _look, told.Expressions);
             _faces.Name = "Faces";
             Node.AddChild(_faces);
