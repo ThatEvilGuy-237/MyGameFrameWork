@@ -1,12 +1,26 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.18 (December 2026)
+
+For the display cases, bottles and the crystal ball of the turn-based game: a see-through colour lay over things like
+grey fog. A game built for 0.4.17 builds unchanged and looks the same.
+
+**New**
+
+| What | Where |
+|---|---|
+| `Material.Glass(tint, thickness)`: glass that hides nothing and mirrors its room | [[World]] |
+| `Material.Glazed`: the same clear coat over any material | [[World]] |
+
+**Checks**: a Godot test for the coat: it only adds, has no colour, leaves the haze alone and comes off again.
 
 ## 0.4.17 (December 2026)
 

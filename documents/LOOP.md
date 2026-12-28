@@ -557,3 +557,9 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   given to a thing takes a relief set on it only from the next frame, so a drawing test sets it first. The rooms run on
   Forward+ (the new air does nothing on Mobile, without an error), so the game's tour on the server now runs on it too.
   104 pure, 207 Godot and 9 drawing tests.
+- 2026-12-28 R43: **Glass (0.4.18).** In the murder mystery the player looks at a dagger through a display case and at a wax
+  hand under a glass bell; both lay under a grey veil, because a `Color` with an alpha covers what is behind it evenly
+  and its glints fade with it. Added: `Material.Glazed`, a second pass that is black and only adds, so nothing but the
+  lamps' glints and the `RoomReflection` shows, more toward the edges, and `Material.Glass(tint, thickness)` with that
+  coat on ([[Decisions]] 111). The coat leaves the haze out, which would otherwise be laid on twice. 104 pure, 208 Godot
+  and 9 drawing tests.

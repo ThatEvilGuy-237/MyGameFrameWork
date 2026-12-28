@@ -99,6 +99,8 @@ shape. A `Material` can also be shared on purpose: give ten pillars the same `st
 | `Finish` | one picture for how the surface shines: shade in its red, roughness in its green, metal in its blue, as glTF files have it. Setting it puts `Roughness` and `Metallic` at 1; after that they scale what the picture says (since 0.4.17) |
 | `PictureMetres` | the pictures are laid on from the sides, one per so many metres, whatever the size of the block or wall: no stretching and nothing to work out. 0 at first: as the shape wraps them (since 0.4.17) |
 | `Sheen` | light along the edges of a thing seen from the side, 0 to 1: velvet, plush (since 0.4.17) |
+| `Material.Glass(tint, thickness)` | glass: `thickness` (0 to 1) is how much of the tint lies over what is behind it, 0 for a clear pane, and the coat below is on (since 0.4.18) |
+| `Glazed` | a clear coat over any material: only what it mirrors is added on top (lamps, a `RoomReflection`), more toward the edges, as on glass, varnish or a glazed tile. Off at first (since 0.4.18) |
 | `Order` | the order in which see-through things are drawn, -128 to 127, 0 by default: a higher order is drawn later, so it lies on top, whatever the distance (since 0.4.15; see "One picture over another") |
 | `Material.GlowingPicture(picture, strength)` | a picture that lights itself: no colour of its own (black), its clear parts left out, its own colours glowing at `strength` (1 by default). Lamps and the `Sun` do not change it; haze does (since 0.4.15) |
 

@@ -10,6 +10,8 @@ public sealed class Material
     private const float ShadeInLight = 0.35f;
     private const float SidesMeetSharply = 6f;
     private const float SheenTakesColour = 0.6f;
+    private const float GlassPolish = 0.03f;
+    private const float GlassMirrors = 0.75f;
 
     private Texture? _texture;
     private Texture? _relief;
@@ -74,6 +76,12 @@ public sealed class Material
             Native.Rim = Math.Clamp(value, 0f, 1f);
             Native.RimTint = SheenTakesColour;
         }
+    }
+
+    public bool Glazed
+    {
+        get => Native.NextPass is not null;
+        set => Native.NextPass = value ? Glaze() : null;
     }
 
     public Color Glow
@@ -218,6 +226,14 @@ public sealed class Material
         return material;
     }
 
+    public static Material Glass(Color tint, float thickness)
+    {
+        Material material = new Material(tint.WithAlpha(Math.Clamp(thickness, 0f, 1f)));
+        material.Roughness = GlassPolish;
+        material.Glazed = true;
+        return material;
+    }
+
     public static Material Glowing(Color color, float strength = 2f)
     {
         Material material = new Material(color);
@@ -236,6 +252,18 @@ public sealed class Material
         material.GlowStrength = strength;
         material.PictureGlows = true;
         return material;
+    }
+
+    private static StandardMaterial3D Glaze()
+    {
+        StandardMaterial3D glaze = new StandardMaterial3D();
+        glaze.AlbedoColor = Colors.Black;
+        glaze.BlendMode = BaseMaterial3D.BlendModeEnum.Add;
+        glaze.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+        glaze.Roughness = GlassPolish;
+        glaze.MetallicSpecular = GlassMirrors;
+        glaze.DisableFog = true;
+        return glaze;
     }
 
     private void GlowFromPicture()

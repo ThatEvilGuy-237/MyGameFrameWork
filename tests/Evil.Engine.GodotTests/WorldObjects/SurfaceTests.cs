@@ -43,6 +43,26 @@ internal static class SurfaceTests
     }
 
     [Test]
+    public static void GlassAddsOnlyWhatItMirrors()
+    {
+        Material bottle = Material.Glass(Color.Green, 0.4f);
+        Check.Near(0.4f, bottle.Color.A, "as thick as told");
+        Check.True(bottle.Glazed, "with a coat over it");
+        Godot.StandardMaterial3D coat = (Godot.StandardMaterial3D)bottle.Native.NextPass;
+        Check.Equal(Godot.BaseMaterial3D.BlendModeEnum.Add, coat.BlendMode, "the coat only adds");
+        Check.Equal(Godot.Colors.Black, coat.AlbedoColor, "and has no colour of its own");
+        Check.True(coat.DisableFog, "the haze is not laid on twice");
+        bottle.Glazed = false;
+        Check.True(bottle.Native.NextPass is null, "the coat comes off");
+        Material pane = Material.Glass(Color.White, -1f);
+        Check.Near(0f, pane.Color.A, "clear glass hides nothing");
+        Material tiles = Material.Matte(Color.Red);
+        Check.True(!tiles.Glazed, "no coat at first");
+        tiles.Glazed = true;
+        Check.True(tiles.Glazed, "anything can be glazed");
+    }
+
+    [Test]
     public static void APictureCanBeLaidInMetres()
     {
         Material brick = new Material(Color.White);
