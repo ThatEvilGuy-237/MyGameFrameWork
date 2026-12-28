@@ -10,7 +10,7 @@ internal sealed class PartLook
     private readonly PartDescription _part;
     private readonly List<SurfaceLook> _surfaces = new List<SurfaceLook>();
 
-    public PartLook(MeshInstance3D mesh, PartDescription part, PictureBook pictures)
+    public PartLook(MeshInstance3D mesh, PartDescription part, PictureBook pictures, MatterShaders matters)
     {
         _mesh = mesh;
         _part = part;
@@ -26,7 +26,7 @@ internal sealed class PartLook
 
         for (int index = 0; index < part.Surfaces.Count; index++)
         {
-            SurfaceLook surface = new SurfaceLook(part.Surfaces[index], pictures);
+            SurfaceLook surface = SurfaceLook.Of(part.Surfaces[index], pictures, matters);
             mesh.SetSurfaceOverrideMaterial(index, surface.Material);
             _surfaces.Add(surface);
         }
@@ -55,8 +55,7 @@ internal sealed class PartLook
         Material? next = shading.Line(_part, line);
         foreach (SurfaceLook surface in _surfaces)
         {
-            surface.Use(shader);
-            surface.Material.NextPass = next;
+            surface.Restyle(shader, next);
         }
     }
 }

@@ -15,6 +15,12 @@
     <EmbeddedResource Include="Look\Shaders\two-tones.gdshader" LogicalName="two-tones.gdshader" />
     <EmbeddedResource Include="Look\Shaders\lifelike.gdshader" LogicalName="lifelike.gdshader" />
     <EmbeddedResource Include="Look\Shaders\line.gdshader" LogicalName="line.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\Matters\skin.gdshader" LogicalName="matter-skin.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\Matters\cloth.gdshader" LogicalName="matter-cloth.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\Matters\hair.gdshader" LogicalName="matter-hair.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\Matters\eye.gdshader" LogicalName="matter-eye.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\Matters\wet.gdshader" LogicalName="matter-wet.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\Matters\plain.gdshader" LogicalName="matter-plain.gdshader" />
   </ItemGroup>
 
 </Project>

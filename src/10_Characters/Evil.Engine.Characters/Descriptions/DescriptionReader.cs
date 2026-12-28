@@ -63,12 +63,25 @@ internal sealed class DescriptionReader
         List<SurfaceDescription> surfaces = new List<SurfaceDescription>();
         foreach (JsonFields surface in part.Rows("surfaces"))
         {
+            if (surface.Has("matter"))
+            {
+                surfaces.Add(Real(surface));
+                continue;
+            }
+
             RimDescription? rim = surface.Has("rim") ? new RimDescription(surface.Inside("rim").Colour("colour"), surface.Inside("rim").Number("facing")) : null;
             Vector3? inside = surface.Has("inside") ? surface.Colour("inside") : null;
-            surfaces.Add(new SurfaceDescription(surface.Text("name"), surface.Colour("lit"), surface.Colour("shade"), surface.Number("threshold"), rim, inside, Paints(surface)));
+            surfaces.Add(new SurfaceDescription(surface.Text("name"), surface.Colour("lit"), surface.Colour("shade"), surface.Number("threshold"), rim, inside, Paints(surface), null));
         }
 
         return surfaces;
+    }
+
+    private static SurfaceDescription Real(JsonFields surface)
+    {
+        JsonFields told = surface.Inside("matter");
+        MatterDescription matter = new MatterDescription(told.Word<MatterKind>("kind"), told.Colour("tone"), told.Names("pictures"), told.Amounts("amounts"));
+        return new SurfaceDescription(surface.Text("name"), matter.Tone, matter.Tone, 0f, null, null, [], matter);
     }
 
     private static IReadOnlyList<PaintDescription> Paints(JsonFields surface)

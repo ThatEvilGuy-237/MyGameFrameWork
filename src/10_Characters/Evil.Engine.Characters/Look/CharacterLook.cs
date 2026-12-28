@@ -47,7 +47,7 @@ internal sealed class CharacterLook
             mesh.Mesh = _kit.Lines.For(mesh.Mesh);
         }
 
-        PartLook look = new PartLook(mesh, part, _pictures);
+        PartLook look = new PartLook(mesh, part, _pictures, _kit.Matters);
         look.Restyle(Shading, _kit.Shaders, _line);
         look.Show(_swaps);
         look.StandIn(_light);

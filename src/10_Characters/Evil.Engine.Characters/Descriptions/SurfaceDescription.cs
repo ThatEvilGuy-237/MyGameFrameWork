@@ -9,4 +9,5 @@ internal sealed record SurfaceDescription(
     float Threshold,
     RimDescription? Rim,
     Vector3? Inside,
-    IReadOnlyList<PaintDescription> Paints);
+    IReadOnlyList<PaintDescription> Paints,
+    MatterDescription? Matter);

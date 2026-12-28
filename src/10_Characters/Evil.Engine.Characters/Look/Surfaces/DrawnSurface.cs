@@ -4,17 +4,16 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace Evil.Engine.Characters;
 
-internal sealed class SurfaceLook
+internal sealed class DrawnSurface : SurfaceLook
 {
     private static readonly string[] Slots = ["paint_a", "paint_b"];
 
     private readonly List<PaintLayer> _paints = new List<PaintLayer>();
     private readonly SurfaceDescription _surface;
 
-    public SurfaceLook(SurfaceDescription surface, PictureBook pictures)
+    public DrawnSurface(SurfaceDescription surface, PictureBook pictures)
     {
         _surface = surface;
-        Material = new ShaderMaterial();
         if (surface.Paints.Count > Slots.Length)
         {
             throw new InvalidDataException($"Character: the surface '{surface.Name}' has {surface.Paints.Count} paint layers; a surface takes {Slots.Length}.");
@@ -26,11 +25,10 @@ internal sealed class SurfaceLook
         }
     }
 
-    public ShaderMaterial Material { get; }
-
-    public void Use(Shader shader)
+    public override void Restyle(Shader drawn, Material? line)
     {
-        Material.Shader = shader;
+        Material.Shader = drawn;
+        Material.NextPass = line;
         Material.SetShaderParameter("lit_color", _surface.Lit.ToGodot());
         Material.SetShaderParameter("shade_color", _surface.Shade.ToGodot());
         Material.SetShaderParameter("threshold", _surface.Threshold);
@@ -52,7 +50,7 @@ internal sealed class SurfaceLook
         }
     }
 
-    public void Show(IReadOnlyDictionary<string, string> swaps)
+    public override void Show(IReadOnlyDictionary<string, string> swaps)
     {
         foreach (PaintLayer paint in _paints)
         {
