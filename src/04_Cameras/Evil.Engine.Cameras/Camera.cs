@@ -14,6 +14,8 @@ public class Camera : WorldObject
     private CameraProjection _projection = CameraProjection.Perspective;
     private float _orthographicSize = 1f;
     private float _sideRoom;
+    private Focus? _focus;
+    private LensBlur? _blur;
 
     public Camera()
         : base(new Camera3D())
@@ -64,6 +66,24 @@ public class Camera : WorldObject
     {
         get => Lens.Far;
         set => Lens.Far = value;
+    }
+
+    public Focus? Focus
+    {
+        get => _focus;
+        set
+        {
+            _focus = value;
+            if (value is null)
+            {
+                Lens.Attributes = null;
+                return;
+            }
+
+            _blur ??= new LensBlur();
+            _blur.Set(value);
+            Lens.Attributes = _blur.Native;
+        }
     }
 
     public bool IsCurrent => Lens.IsInsideTree() && Lens.Current;

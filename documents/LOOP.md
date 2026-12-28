@@ -563,3 +563,8 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   lamps' glints and the `RoomReflection` shows, more toward the edges, and `Material.Glass(tint, thickness)` with that
   coat on ([[Decisions]] 111). The coat leaves the haze out, which would otherwise be laid on twice. 104 pure, 208 Godot
   and 9 drawing tests.
+- 2026-12-28 R44: **A lens that is sharp on one thing (0.4.19).** For the turn-based game's trailer, rendered by the game
+  itself: a face or a dagger sharp with the room soft behind it. Added: `Camera.Focus` with a `Focus(distance, depth,
+  softness)` in metres ([[Decisions]] 112), over Godot's practical camera attributes with the blur growing as in a lens
+  (its negative transition). It does nothing on the Compatibility renderer, which the engine's drawing tests use, so its
+  picture is checked in the game. 104 pure, 210 Godot and 9 drawing tests.

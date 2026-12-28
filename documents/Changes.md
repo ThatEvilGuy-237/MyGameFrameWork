@@ -1,12 +1,26 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.19 (December 2026)
+
+For the turn-based game's trailer and its close looks at evidence: a lens that is sharp on one thing. A game built for
+0.4.18 builds unchanged and looks the same.
+
+**New**
+
+| What | Where |
+|---|---|
+| `Camera.Focus`, a `Focus(distance, depth, softness)`: one distance sharp, the rest soft as in a real lens (Forward+ and Mobile) | [[Cameras]] |
+
+**Checks**: two Godot tests: what the lens is set to, that it stays the same lens while the focus moves, and that a
+distance that is no number is refused.
 
 ## 0.4.18 (December 2026)
 

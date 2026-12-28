@@ -15,6 +15,7 @@ It is a `WorldObject`, so it moves, turns and looks at things like any other obj
 | `Projection` | `Perspective` (things far away look smaller) or `Orthographic` (no shrinking, a board-game look) |
 | `FieldOfView` | perspective: vertical view angle in degrees, 75 to start with |
 | `OrthographicSize` | orthographic: how many world units fit top to bottom |
+| `Focus` | a `Focus(distance, depth, softness)`: sharp at that distance and `depth` metres before and behind it, softer from there on as in a real lens; `softness` (0 to 1) is how soft the far end gets. `null` (everything sharp) to start with. Set it every frame to pull the focus. Forward+ and Mobile; the Compatibility renderer leaves everything sharp (since 0.4.19) |
 | `Near`, `Far` | the closest and furthest distance that gets drawn, 0.05 and 4000 to start with |
 | `Frame(bounds, pitch = 50, yaw = 0)` | moves and turns the camera so the whole box is in view, looking down at `pitch` degrees from `yaw`; a board frames itself with `Camera.Frame(grid.Bounds)` |
 | `ScreenToRay(screenPoint)` | the `Ray3` that goes from the camera through a pixel (see [[Mathematics]]) |

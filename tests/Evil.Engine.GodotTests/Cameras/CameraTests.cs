@@ -59,6 +59,32 @@ internal static class CameraTests
     }
 
     [Test]
+    public static void AFocusKeepsOneDistanceSharp()
+    {
+        Camera camera = new Camera();
+        Check.True(camera.Focus is null && camera.Lens.Attributes is null, "everything is sharp until a game asks");
+        camera.Focus = new Focus(3f, 0.5f, 0.2f);
+        Godot.CameraAttributesPractical lens = camera.Lens.Attributes as Godot.CameraAttributesPractical ?? throw new InvalidOperationException("A focus gives the camera a lens.");
+        Check.Near(3.5f, lens.DofBlurFarDistance, "soft from half a metre behind it");
+        Check.Near(2.5f, lens.DofBlurNearDistance, "and from half a metre before it");
+        Check.True(lens.DofBlurFarEnabled && lens.DofBlurNearEnabled, "on both sides");
+        Check.Near(0.2f, lens.DofBlurAmount, "as soft as asked");
+        camera.Focus = new Focus(1f, 2f, 0.4f);
+        Check.True(ReferenceEquals(lens, camera.Lens.Attributes), "a focus that moves keeps its lens");
+        Check.True(!lens.DofBlurNearEnabled, "nothing is soft before it when the sharp part reaches the camera");
+        camera.Focus = null;
+        Check.True(camera.Lens.Attributes is null, "and off again");
+        camera.Destroy();
+    }
+
+    [Test]
+    public static void AFocusRefusesWhatIsNoNumber()
+    {
+        void NoDistance() => _ = new Focus(float.NaN, 0f, 0.1f);
+        Check.Throws<ArgumentException>(NoDistance, "Focus's distance");
+    }
+
+    [Test]
     public static void ScreenCallsNeedTheWorld()
     {
         Camera camera = new Camera();
