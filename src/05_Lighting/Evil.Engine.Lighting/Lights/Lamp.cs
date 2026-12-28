@@ -29,6 +29,12 @@ public sealed class Lamp : Light
         set => ((OmniLight3D)Node).OmniAttenuation = Math.Max(0f, value);
     }
 
+    public float FlameSize
+    {
+        get => ((OmniLight3D)Node).LightSize;
+        set => ((OmniLight3D)Node).LightSize = Math.Max(0f, value);
+    }
+
     public static Lamp Warm(float range)
     {
         Lamp lamp = new Lamp(new Color(1f, 0.72f, 0.42f), range);

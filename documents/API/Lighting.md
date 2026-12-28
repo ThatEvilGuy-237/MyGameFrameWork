@@ -33,8 +33,11 @@ Every light has `Color`, `Intensity` (never below 0) and `Shadows`.
 | Light | What | Own settings |
 |---|---|---|
 | `Sun` | light from far away, the same everywhere; shadows on by default | `Direction`, `ShadowDistance`; presets `Sun.Noon()`, `Sun.Golden()`, `Sun.Moonlight()` |
-| `Lamp` | a point that shines all around (torch, candle, glowing gem) | `Range`, `Falloff`; presets `Lamp.Warm(range)`, `Lamp.Cool(range)` |
+| `Lamp` | a point that shines all around (torch, candle, glowing gem) | `Range`, `Falloff`, `FlameSize` (metres: a bigger flame gives softer shadow edges; 0 is a point; since 0.4.17); presets `Lamp.Warm(range)`, `Lamp.Cool(range)` |
 | `Spotlight` | a cone of light; points down by default | `Direction`, `Range`, `Angle` (middle to edge, 0 to 180), `Softness` |
+
+Every light also has `Highlight` (how strongly it glints in shiny things, 0.5 at first, 0 is not at all) and `InHaze` (how
+much it lights the air of a `Haze`, 1 at first), both since 0.4.17.
 
 A bad spotlight angle is refused before anything is made, so nothing is left behind.
 
@@ -72,6 +75,33 @@ away from the sun is never pitch black.
 | `ToneMapping`, `Exposure` | `Filmic` (default: softer highlights, colours a little lighter), `Aces`, or `Linear` (colours as given); overall brightness |
 
 Presets: `Atmosphere.Studio()`, `Daylight()`, `Dusk()`, `Night()`.
+
+### The air of a room
+
+```csharp
+Atmosphere air = new Atmosphere();
+air.Background = Background.Solid(Color.Black);
+air.AmbientStrength = 0.4f;
+air.CornerShade = new CornerShade(2.2f, 0.7f, 0.35f);
+air.BouncedLight = 0.8f;
+air.Mirroring = true;
+air.Haze = new Haze(Color.White, 0.012f, 20f);
+air.Glow = 0.5f;
+
+RoomReflection mirror = World.Add(new RoomReflection(new Vector3(10f, 4f, 8f)));
+mirror.Position = new Vector3(0f, 2f, 0f);
+```
+
+| Member (since 0.4.17) | What |
+|---|---|
+| `CornerShade` | `new CornerShade(strength, reach, inLight)`: soft shade where surfaces meet, `reach` metres wide; `inLight` (0 to 1) is how much of it also darkens what a lamp lights, which a room with little ambient light needs to show it at all. `null` is none |
+| `BouncedLight` | lit surfaces throw some of their colour on their neighbours; 0 is off |
+| `Mirroring` | shiny floors and puddles mirror what is on the screen |
+| `Haze` | `new Haze(color, density, reach)`: air you see the lamps shine in, as far as `reach` metres from the camera; each light's `InHaze` says how much it takes part. `null` is none. Not the same as `Fog`, which only fades things with distance |
+| `RoomReflection` | the size of a room (its middle is its `Position`): shiny things in it mirror its walls and lamps, also those off the screen. Taken once, just after it is added, so put it in when the room is furnished; characters are left out of it, they walk away again. `Strength`; `LightsTheRoom` (on at first) takes the ambient light in the room from its walls too, off keeps the atmosphere's |
+
+`CornerShade`, `BouncedLight`, `Mirroring` and `Haze` need Godot's Forward+ renderer; Mobile and Compatibility leave them out
+without an error, so a picture taken with those does not show what a player with Forward+ sees.
 
 ### Haze between two distances
 

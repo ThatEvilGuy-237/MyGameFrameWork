@@ -95,6 +95,10 @@ shape. A `Material` can also be shared on purpose: give ten pillars the same `st
 | `ClearParts` | the texture's clear parts are left out, so what lies under it shows through (a chalk ring on a floor); off by default, when a picture's alpha is ignored as before. It makes the material see-through, as a `Color` with alpha does (below) |
 | `PictureGlows` | the glow takes the texture's colours: each pixel glows in its own colour times `Glow`, at `GlowStrength`. Off by default, when the glow is one colour all over (since 0.4.15) |
 | `BothSides` | both sides of each face are drawn, so a picture standing in the world is seen from in front and from behind (from behind it is mirrored). Off by default: only the front (since 0.4.15) |
+| `Relief`, `ReliefDepth` | a normal map (green up, as OpenGL and Blender have it): every point of a flat face leans its own way, so brick, cloth and wood take the light. `ReliefDepth` 1 is as the picture says (since 0.4.17) |
+| `Finish` | one picture for how the surface shines: shade in its red, roughness in its green, metal in its blue, as glTF files have it. Setting it puts `Roughness` and `Metallic` at 1; after that they scale what the picture says (since 0.4.17) |
+| `PictureMetres` | the pictures are laid on from the sides, one per so many metres, whatever the size of the block or wall: no stretching and nothing to work out. 0 at first: as the shape wraps them (since 0.4.17) |
+| `Sheen` | light along the edges of a thing seen from the side, 0 to 1: velvet, plush (since 0.4.17) |
 | `Order` | the order in which see-through things are drawn, -128 to 127, 0 by default: a higher order is drawn later, so it lies on top, whatever the distance (since 0.4.15; see "One picture over another") |
 | `Material.GlowingPicture(picture, strength)` | a picture that lights itself: no colour of its own (black), its clear parts left out, its own colours glowing at `strength` (1 by default). Lamps and the `Sun` do not change it; haze does (since 0.4.15) |
 
@@ -102,6 +106,23 @@ The texture of every `Material` is filtered anisotropically (since 0.4.11), so s
 a `Material` keep their thin lines when seen at a low angle, such as a ring lying on the floor seen from a fight
 camera, instead of fading into their smaller copies. A model's own materials from its file, the characters' pictures
 and the overlay keep their own filtering.
+
+### A surface that looks real
+
+```csharp
+Material brick = new Material(Color.FromHex("#B8A8A4"));
+brick.Texture = Game.Content.Texture("surfaces/brick-colour.webp");
+brick.Relief = Game.Content.Texture("surfaces/brick-relief.webp");
+brick.Finish = Game.Content.Texture("surfaces/brick-finish.webp");
+brick.PictureMetres = 2.2f;
+
+Box house = World.Add(new Box(new Vector3(7f, 12f, 8f), Color.White));
+house.Material = brick;
+```
+
+Colour, relief and finish are the three pictures free libraries give for a surface. Import the relief as a normal map
+and all three compressed for the graphics card (`compress/mode=2` in the file's `.import`): a picture of 1024 takes about
+1 MB there instead of 5.6. `Color` tints the picture; a grey one (velvet, painted metal) can be dyed any colour that way.
 
 ### See-through materials
 
@@ -194,5 +215,6 @@ groups, under the names they had in Blender.
 | `Parts`, `Part(name)` | every mesh in the model, or one by name |
 | `part.Material` | paint one part; `null` goes back to the model's own material |
 | `Paint(material)` | paint every part at once |
+| `part.Surfaces`, `part.Dress(surface, material)` | the names of the part's materials in its file, and another material for the ones of that name; `null` goes back to the file's own; a name the part does not have is refused with the names it has. `part.Material` goes over all of them (since 0.4.17) |
 | `Find(name)`, `Descendants<T>()`, `SelfOrAncestor<T>()`, `Ancestor<T>()` | the same tree tools as any world object |
 | `Source` | where it was loaded from |

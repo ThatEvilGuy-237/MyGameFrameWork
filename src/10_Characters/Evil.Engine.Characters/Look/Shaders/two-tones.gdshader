@@ -6,6 +6,7 @@ uniform vec3 shade_color = vec3(0.5);
 uniform float threshold = 0.5;
 uniform vec3 inside_color = vec3(0.0);
 uniform float inside_amount = 0.0;
+uniform vec4 surroundings : source_color = vec4(1.0);
 uniform vec3 rim_color = vec3(1.0);
 uniform float rim_facing = -1.0;
 uniform sampler2D paint_a : source_color, repeat_disable, filter_linear_mipmap;
@@ -59,8 +60,8 @@ void fragment() {
 	lit = mix(lit, second.rgb, second_amount);
 	shade = mix(shade, second.rgb * paint_b_shade_tint, second_amount * (1.0 - paint_b_lit_only));
 	float inner = FRONT_FACING ? 0.0 : inside_amount;
-	lit = mix(lit, inside_color, inner);
-	shade = mix(shade, inside_color, inner);
+	lit = mix(lit, inside_color, inner) * surroundings.rgb;
+	shade = mix(shade, inside_color, inner) * surroundings.rgb;
 	ALBEDO = vec3(1.0);
 	ROUGHNESS = 1.0;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY

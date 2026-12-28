@@ -1,5 +1,7 @@
+using Evil.Engine.Platform;
 using Evil.Engine.World;
 using Godot;
+using Color = Evil.Engine.Core.Color;
 
 namespace Evil.Engine.Characters;
 
@@ -55,6 +57,12 @@ public sealed class CharacterModel : WorldObject
     public IReadOnlyList<string> Worn => _wardrobe.Worn;
 
     public CharacterClips Clips { get; }
+
+    public Color Light
+    {
+        get => _look.Light.ToEvil();
+        set => _look.Light = value.ToGodot();
+    }
 
     internal int SkinTriangles => _wardrobe.SkinTriangles;
 

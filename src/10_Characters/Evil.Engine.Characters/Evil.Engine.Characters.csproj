@@ -13,6 +13,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Look\Shaders\flat.gdshader" LogicalName="flat.gdshader" />
     <EmbeddedResource Include="Look\Shaders\two-tones.gdshader" LogicalName="two-tones.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\lifelike.gdshader" LogicalName="lifelike.gdshader" />
     <EmbeddedResource Include="Look\Shaders\line.gdshader" LogicalName="line.gdshader" />
   </ItemGroup>
 

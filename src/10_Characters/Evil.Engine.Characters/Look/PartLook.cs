@@ -4,6 +4,8 @@ namespace Evil.Engine.Characters;
 
 internal sealed class PartLook
 {
+    public const string Surroundings = "surroundings";
+
     private readonly MeshInstance3D _mesh;
     private readonly PartDescription _part;
     private readonly List<SurfaceLook> _surfaces = new List<SurfaceLook>();
@@ -35,6 +37,14 @@ internal sealed class PartLook
         foreach (SurfaceLook surface in _surfaces)
         {
             surface.Show(swaps);
+        }
+    }
+
+    public void StandIn(Color light)
+    {
+        foreach (SurfaceLook surface in _surfaces)
+        {
+            surface.Material.SetShaderParameter(Surroundings, light);
         }
     }
 

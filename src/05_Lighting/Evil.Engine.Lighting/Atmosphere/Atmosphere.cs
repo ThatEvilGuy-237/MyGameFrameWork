@@ -9,6 +9,8 @@ public sealed class Atmosphere
 {
     private Background _background = Background.ClearColor;
     private Fog? _fog;
+    private Haze? _haze;
+    private CornerShade? _cornerShade;
     private bool _ambientFromSky;
     private float _ambientStrength;
 
@@ -90,6 +92,56 @@ public sealed class Atmosphere
                 Native.FogDepthCurve = 1f;
             }
         }
+    }
+
+    public Haze? Haze
+    {
+        get => _haze;
+        set
+        {
+            _haze = value;
+            Native.VolumetricFogEnabled = value is not null;
+            if (value is not null)
+            {
+                Native.VolumetricFogAlbedo = value.Color.ToGodot();
+                Native.VolumetricFogDensity = value.Density;
+                Native.VolumetricFogLength = value.Reach;
+                Native.VolumetricFogAmbientInject = 0f;
+                Native.VolumetricFogSkyAffect = 0f;
+            }
+        }
+    }
+
+    public CornerShade? CornerShade
+    {
+        get => _cornerShade;
+        set
+        {
+            _cornerShade = value;
+            Native.SsaoEnabled = value is not null;
+            if (value is not null)
+            {
+                Native.SsaoIntensity = value.Strength;
+                Native.SsaoRadius = value.Reach;
+                Native.SsaoLightAffect = value.InLight;
+            }
+        }
+    }
+
+    public float BouncedLight
+    {
+        get => Native.SsilEnabled ? Native.SsilIntensity : 0f;
+        set
+        {
+            Native.SsilEnabled = value > 0f;
+            Native.SsilIntensity = Math.Max(0f, value);
+        }
+    }
+
+    public bool Mirroring
+    {
+        get => Native.SsrEnabled;
+        set => Native.SsrEnabled = value;
     }
 
     public float Glow

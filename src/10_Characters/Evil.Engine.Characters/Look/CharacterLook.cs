@@ -12,6 +12,7 @@ internal sealed class CharacterLook
     private readonly PictureBook _pictures;
     private readonly ShaderMaterial _line = new ShaderMaterial();
     private IReadOnlyDictionary<string, string> _swaps = NoSwaps;
+    private Color _light = Colors.White;
 
     public CharacterLook(OutlineDescription outline, LookKit kit, PictureBook pictures, CharacterShading shading)
     {
@@ -25,6 +26,20 @@ internal sealed class CharacterLook
 
     public CharacterShading Shading { get; private set; }
 
+    public Color Light
+    {
+        get => _light;
+        set
+        {
+            _light = value;
+            _line.SetShaderParameter(PartLook.Surroundings, value);
+            foreach (PartLook part in _parts.Values)
+            {
+                part.StandIn(value);
+            }
+        }
+    }
+
     public void Paint(MeshInstance3D mesh, PartDescription part)
     {
         if (part.Outline && part.Shadow != ShadowRole.Only)
@@ -35,6 +50,7 @@ internal sealed class CharacterLook
         PartLook look = new PartLook(mesh, part, _pictures);
         look.Restyle(Shading, _kit.Shaders, _line);
         look.Show(_swaps);
+        look.StandIn(_light);
         _parts[mesh] = look;
     }
 

@@ -545,3 +545,15 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   the last frame 0.007 and 0.003 short). `check.sh` was green up to the driven demo, which missed the pawn once while
   the server's load stood at 20 (another session baking clips) and passed when run again alone, as did the fed run. 104
   pure, 198 Godot and 8 drawing tests.
+- 2026-12-28 R42: **Real surfaces, the air of a room, lifelike characters (0.4.17).** The turn-based game became a murder
+  mystery you walk through, and its owner asked for a more realistic look (27 December). Checked against the engine: a
+  material had a colour and one picture, a model file's materials could only be painted over as one, and the scene's lamps
+  never reached a character. Added: `Material.Relief`, `ReliefDepth`, `Finish`, `PictureMetres` and `Sheen` ([[Decisions]]
+  106, 107); `ModelPart.Surfaces` and `Dress` (108); `Atmosphere.CornerShade`, `BouncedLight`, `Mirroring` and `Haze`,
+  `RoomReflection` (110), `Lamp.FlameSize`, `Light.Highlight` and `InHaze`; `CharacterShading.Lifelike` (109) and
+  `CharacterModel.Light`. Tuned in the game on trial packages before the release: the first lifelike shader tinted the
+  dark side all the way to the package's shade colour, which turned skin and white sleeves lilac under warm lamps, so it
+  goes a third of the way; its highlight looked like plastic at 0.12 and is 0.05. Found on the way: a material already
+  given to a thing takes a relief set on it only from the next frame, so a drawing test sets it first. The rooms run on
+  Forward+ (the new air does nothing on Mobile, without an error), so the game's tour on the server now runs on it too.
+  104 pure, 207 Godot and 9 drawing tests.

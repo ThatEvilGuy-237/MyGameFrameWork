@@ -1,12 +1,39 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.17 (December 2026)
+
+For the turn-based game's rooms: a museum at night with real wood, brass, velvet and brick, lit by its own lamps
+(owner, 27 December: "I think we need to focus on more realistic, because it's a 3D game we have"). A game built for
+0.4.16 builds unchanged and looks the same.
+
+**New**
+
+| What | Where |
+|---|---|
+| `Material.Relief`, `ReliefDepth`: a normal map, so a flat face takes the light like brick or cloth | [[World]], "A surface that looks real" |
+| `Material.Finish`: one picture with shade in red, roughness in green, metal in blue, as glTF files have it | [[World]] |
+| `Material.PictureMetres`: the picture laid on from the sides, one per so many metres, for walls and blocks of any size | [[World]] |
+| `Material.Sheen`: the soft light along the edges of velvet | [[World]] |
+| `ModelPart.Surfaces`, `ModelPart.Dress(surface, material)`: the materials of a model file by name, each dressed on its own | [[World]], "Models" |
+| `Atmosphere.CornerShade`, `BouncedLight`, `Mirroring`, `Haze`: shade in corners, light thrown on by lit surfaces, reflections of what is on screen, air that lamps shine in (Forward+) | [[Lighting]], "The air of a room" |
+| `RoomReflection`: what shiny things in a room mirror, taken once when it is built | [[Lighting]] |
+| `Lamp.FlameSize`, `Light.Highlight`, `Light.InHaze`: soft shadow edges, how strongly a lamp glints, how much it lights the haze | [[Lighting]] |
+| `CharacterShading.Lifelike`: characters lit by the scene's own lights, softly, without a drawn line | [[Characters]], "Shading" |
+| `CharacterModel.Light`: a tint for one character from the place it stands in | [[Characters]] |
+
+**Changed behaviour**: `CharacterShading.All` has four entries; a list that shows them gets `Lifelike` at its end.
+
+**Checks**: Godot tests for every new property, a model dressed by its surfaces' names, the room reflection and a
+character's tint on its body, its line and what it puts on later; a drawing test that reads a relief's light and dark
+half from Godot's picture.
 
 ## 0.4.16 (November 2026)
 

@@ -3,12 +3,13 @@ namespace Evil.Engine.GodotTests.Characters;
 internal static class ShadingTests
 {
     [Test]
-    public static void TheThreeShadingsComeInOrder()
+    public static void TheFourShadingsComeInOrder()
     {
-        Check.Equal("Flat|Two tones|Two tones and outline", string.Join('|', CharacterShading.All), "names, in the order a list shows them");
+        Check.Equal("Flat|Two tones|Two tones and outline|Lifelike", string.Join('|', CharacterShading.All), "names, in the order a list shows them");
         Check.True(CharacterShading.All[0] == CharacterShading.Flat, "Flat first");
         Check.True(CharacterShading.All[1] == CharacterShading.TwoTones, "then Two tones");
-        Check.True(CharacterShading.All[2] == CharacterShading.TwoTonesAndOutline, "then the full look");
+        Check.True(CharacterShading.All[2] == CharacterShading.TwoTonesAndOutline, "then the full drawn look");
+        Check.True(CharacterShading.All[3] == CharacterShading.Lifelike, "then the one the room lights");
         Check.Equal("Two tones", CharacterShading.TwoTones.Name, "a name of its own");
     }
 

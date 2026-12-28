@@ -32,6 +32,18 @@ public abstract class Light : WorldObject
         set => Native.ShadowEnabled = value;
     }
 
+    public float Highlight
+    {
+        get => Native.LightSpecular;
+        set => Native.LightSpecular = Math.Max(0f, value);
+    }
+
+    public float InHaze
+    {
+        get => Native.LightVolumetricFogEnergy;
+        set => Native.LightVolumetricFogEnergy = Math.Max(0f, value);
+    }
+
     private protected Vector3 Pointing
     {
         get => (-Node.Basis.Z).Normalized().ToEvil();

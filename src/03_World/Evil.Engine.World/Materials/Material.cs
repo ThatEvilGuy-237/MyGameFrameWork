@@ -7,7 +7,13 @@ namespace Evil.Engine.World;
 
 public sealed class Material
 {
+    private const float ShadeInLight = 0.35f;
+    private const float SidesMeetSharply = 6f;
+    private const float SheenTakesColour = 0.6f;
+
     private Texture? _texture;
+    private Texture? _relief;
+    private Texture? _finish;
     private bool _clearParts;
     private bool _pictureGlows;
 
@@ -20,6 +26,11 @@ public sealed class Material
     {
         Color = color;
         Native.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
+        Native.AOTextureChannel = BaseMaterial3D.TextureChannel.Red;
+        Native.AOLightAffect = ShadeInLight;
+        Native.RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Green;
+        Native.MetallicTextureChannel = BaseMaterial3D.TextureChannel.Blue;
+        Native.Uv1TriplanarSharpness = SidesMeetSharply;
     }
 
     public Color Color
@@ -54,6 +65,17 @@ public sealed class Material
         set => Native.Metallic = Math.Clamp(value, 0f, 1f);
     }
 
+    public float Sheen
+    {
+        get => Native.RimEnabled ? Native.Rim : 0f;
+        set
+        {
+            Native.RimEnabled = value > 0f;
+            Native.Rim = Math.Clamp(value, 0f, 1f);
+            Native.RimTint = SheenTakesColour;
+        }
+    }
+
     public Color Glow
     {
         get => Native.EmissionEnabled ? Native.Emission.ToEvil() : Color.Black;
@@ -78,6 +100,53 @@ public sealed class Material
             _texture = value;
             Native.AlbedoTexture = value?.Native;
             GlowFromPicture();
+        }
+    }
+
+    public Texture? Relief
+    {
+        get => _relief;
+        set
+        {
+            _relief = value;
+            Native.NormalEnabled = value is not null;
+            Native.NormalTexture = value?.Native;
+        }
+    }
+
+    public float ReliefDepth
+    {
+        get => Native.NormalScale;
+        set => Native.NormalScale = Math.Max(0f, value);
+    }
+
+    public Texture? Finish
+    {
+        get => _finish;
+        set
+        {
+            _finish = value;
+            Native.AOEnabled = value is not null;
+            Native.AOTexture = value?.Native;
+            Native.RoughnessTexture = value?.Native;
+            Native.MetallicTexture = value?.Native;
+            if (value is not null)
+            {
+                Roughness = 1f;
+                Metallic = 1f;
+            }
+        }
+    }
+
+    public float PictureMetres
+    {
+        get => Native.Uv1Triplanar ? 1f / Native.Uv1Scale.X : 0f;
+        set
+        {
+            bool measured = value > 0f;
+            float scale = measured ? 1f / value : 1f;
+            Native.Uv1Triplanar = measured;
+            Native.Uv1Scale = new Godot.Vector3(scale, scale, scale);
         }
     }
 

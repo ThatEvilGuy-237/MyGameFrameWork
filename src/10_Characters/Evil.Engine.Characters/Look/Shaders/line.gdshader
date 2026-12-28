@@ -3,6 +3,7 @@ render_mode unshaded, cull_front, shadows_disabled;
 
 uniform vec3 line_color = vec3(0.05, 0.02, 0.04);
 uniform float width = 0.003;
+uniform vec4 surroundings : source_color = vec4(1.0);
 uniform float least_pixels = 1.0;
 
 void vertex() {
@@ -19,9 +20,10 @@ void vertex() {
 }
 
 void fragment() {
+	vec3 line = line_color * surroundings.rgb;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	ALBEDO = mix(line_color * 12.92, 1.055 * pow(max(line_color, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), line_color));
+	ALBEDO = mix(line * 12.92, 1.055 * pow(max(line, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), line));
 #else
-	ALBEDO = line_color;
+	ALBEDO = line;
 #endif
 }

@@ -152,7 +152,9 @@ see "The package" below).
 | `CharacterShading.Flat` | the package's plain colours and pictures, no light, no line. The default, so a game that does not ask looks as before |
 | `CharacterShading.TwoTones` | each surface in its lit colour where the key light falls on it and its shade colour where it does not or where a shadow lies; the rim and the pictures as the package says |
 | `CharacterShading.TwoTonesAndOutline` | the same with the package's dark line around every part the package outlines: the full designed look |
-| `CharacterShading.All` | the three in that order, for a list a player chooses from; `Name` is what to show ("Flat", "Two tones", "Two tones and outline") |
+| `CharacterShading.Lifelike` | the scene's own lights light the character: soft from light to dark, in each lamp's colour, with the shadows that fall on it and no drawn line. The key light is off. For a scene with real-looking surfaces, where a drawn figure would look pasted in; a scene without lights shows it dark (since 0.4.17) |
+| `CharacterShading.All` | the four in that order, for a list a player chooses from; `Name` is what to show ("Flat", "Two tones", "Two tones and outline", "Lifelike") |
+| `character.Light` | a tint over one character, its line and all it wears, from the place it stands in: every colour is multiplied by it. White at first. For the drawn shadings, whose colours do not follow the scene's lamps (since 0.4.17) |
 | `Game.Characters.KeyLight` | the way the key light falls, **as the camera sees it**: x to the right, y up, **negative z into the picture** (a positive z falls toward the viewer and lights the characters from behind). It turns with the camera, as the light did in Blender. `CharacterLighting.AsDesigned` (0.55, -0.6, -0.75), the start value, is the light the characters were designed under: from the viewer's upper left |
 
 The two tones are exactly the package's: measured on the Postman's face, the skin is `#F9E4D4` lit and `#DDB8B6` in
@@ -161,8 +163,8 @@ colour to the last digit on Forward+ (within 2 of 255 on Mobile, within 3 on Com
 
 The key light is the engine's own: it lights characters only, and only characters throw shadows in it, so a hat
 shades a face and an arm shades a coat, while the ground stays as the scene's `Sun` lights it. The scene's lights
-(`Sun`, `Lamp`, `Spotlight`) do not light characters; a character still throws its shadow on the ground in the
-`Sun`. The key light's own shadow has a clean edge: its blur is a tenth of Godot's (the soft filter breaks the edge
+(`Sun`, `Lamp`, `Spotlight`) do not light characters, except under `Lifelike`; a character still throws its shadow on the
+ground in the `Sun`. The key light's own shadow has a clean edge: its blur is a tenth of Godot's (the soft filter breaks the edge
 between two tones into dots), with its bias raised by the same factor (Godot scales a directional light's bias with
 its blur; a blur of zero gave stripes of shadow acne), so a satchel's flap still throws its small shadow. Every other light keeps the game's soft filter. Godot shares
 one shadow map between the directional lights that throw shadows, so while characters are shaded the engine makes
@@ -211,6 +213,7 @@ project, from the Blender files of the saved models.
 | material that carries Blender's two tones | a second shader: the lit or the shade colour, chosen by the key light and its shadows, with the rim, the inside colour, and the painted layers with their shade tints |
 | outline | a second pass that draws the part a little larger, back faces only, never thinner than one pixel and never into a shadow map. It goes out along the average normal of the corners that meet at a point, as Blender's line does, so it stays closed where a cap or a bag has hard edges |
 | light for characters only | the key light, on a layer of its own, turned with the camera |
+| soft light on a drawn figure | a third shader (`Lifelike`): each lamp's light wrapped a little round the form, its darker side tinted a third of the way to the package's shade colour, a weak wide highlight |
 | face pictures that follow an animation | reads the clip's faces and swaps the pictures |
 
 A pixel of a surface is a colour its package names (with `Flat` its lit colour, with two tones its lit or its
