@@ -3,7 +3,7 @@ using Godot;
 
 namespace Evil.Engine.Characters;
 
-internal sealed class LifelikeShading : ShadedShading
+internal class LifelikeShading : ShadedShading
 {
     public override string Name => "Lifelike";
 

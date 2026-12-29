@@ -41,5 +41,24 @@ internal static class SurroundingsTests
         content.Close();
     }
 
+    [Test]
+    public static void LifelikeAndOutlineKeepsTheLineInTheScenesOwnLight()
+    {
+        PuppetPackage package = new PuppetPackage();
+        package.Tell("\"width\": 0.003", "\"width\": 0.003, \"least_share\": 0.002");
+        ContentLibrary content = new ContentLibrary(package.Root);
+        content.Characters.Shading = CharacterShading.LifelikeAndOutline;
+        using Stage stage = Stage.Open();
+        NodeSearch search = new NodeSearch(stage.Root.Add(content.Character("puppet")));
+        Godot.ShaderMaterial body = search.Material("body");
+        Check.True(body.Shader.Code.Contains("#define LIGHT_EDGE"), "lit by the lamps, with the lighter edge");
+        Check.Equal(RenderLayers.World, search.Mesh("body")!.Layers, "on the layer the scene's lights reach");
+        Godot.ShaderMaterial line = body.NextPass as Godot.ShaderMaterial ?? throw new CheckFailed("an outlined part has no line");
+        Check.Near(0.003f, line.GetShaderParameter("width").AsSingle(), "as wide as its package says");
+        Check.Near(0.002f, line.GetShaderParameter("least_share").AsSingle(), "and never thinner than its package says");
+        Check.True(search.Material("face").NextPass is null, "a part without a line gets none");
+        content.Close();
+    }
+
     private static Color Seen(Godot.ShaderMaterial material) => material.GetShaderParameter(Surroundings).AsColor().ToEvil();
 }

@@ -22,6 +22,7 @@ internal sealed class CharacterLook
         _line.Shader = kit.Shaders.Line;
         _line.SetShaderParameter("line_color", outline.Colour.ToGodot());
         _line.SetShaderParameter("width", outline.Width);
+        _line.SetShaderParameter("least_share", outline.LeastShare);
     }
 
     public CharacterShading Shading { get; private set; }
@@ -42,7 +43,7 @@ internal sealed class CharacterLook
 
     public void Paint(MeshInstance3D mesh, PartDescription part)
     {
-        if (part.Outline && part.Shadow != ShadowRole.Only)
+        if (part.IsLined)
         {
             mesh.Mesh = _kit.Lines.For(mesh.Mesh);
         }

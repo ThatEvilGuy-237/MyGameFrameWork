@@ -16,7 +16,9 @@ public abstract class CharacterShading
 
     public static CharacterShading Lifelike { get; } = new LifelikeShading();
 
-    public static IReadOnlyList<CharacterShading> All { get; } = [Flat, TwoTones, TwoTonesAndOutline, Lifelike];
+    public static CharacterShading LifelikeAndOutline { get; } = new OutlinedLifelikeShading();
+
+    public static IReadOnlyList<CharacterShading> All { get; } = [Flat, TwoTones, TwoTonesAndOutline, Lifelike, LifelikeAndOutline];
 
     public abstract string Name { get; }
 

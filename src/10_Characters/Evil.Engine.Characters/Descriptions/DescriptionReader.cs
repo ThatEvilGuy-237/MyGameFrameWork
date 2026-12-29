@@ -26,7 +26,7 @@ internal sealed class DescriptionReader
             told.Number("height"),
             told.Number("scale"),
             told.Text("skin"),
-            new OutlineDescription(outline.Colour("colour"), outline.Number("width")),
+            new OutlineDescription(outline.Colour("colour"), outline.Number("width"), outline.Has("least_share") ? outline.Number("least_share") : 0f),
             Piece(told.Inside("body")),
             Clothing(told),
             Outfits(told),

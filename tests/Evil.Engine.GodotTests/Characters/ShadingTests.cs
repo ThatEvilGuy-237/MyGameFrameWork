@@ -3,13 +3,14 @@ namespace Evil.Engine.GodotTests.Characters;
 internal static class ShadingTests
 {
     [Test]
-    public static void TheFourShadingsComeInOrder()
+    public static void TheFiveShadingsComeInOrder()
     {
-        Check.Equal("Flat|Two tones|Two tones and outline|Lifelike", string.Join('|', CharacterShading.All), "names, in the order a list shows them");
+        Check.Equal("Flat|Two tones|Two tones and outline|Lifelike|Lifelike and outline", string.Join('|', CharacterShading.All), "names, in the order a list shows them");
         Check.True(CharacterShading.All[0] == CharacterShading.Flat, "Flat first");
         Check.True(CharacterShading.All[1] == CharacterShading.TwoTones, "then Two tones");
         Check.True(CharacterShading.All[2] == CharacterShading.TwoTonesAndOutline, "then the full drawn look");
         Check.True(CharacterShading.All[3] == CharacterShading.Lifelike, "then the one the room lights");
+        Check.True(CharacterShading.All[4] == CharacterShading.LifelikeAndOutline, "then the same with the line");
         Check.Equal("Two tones", CharacterShading.TwoTones.Name, "a name of its own");
     }
 
@@ -41,6 +42,7 @@ internal static class ShadingTests
         Check.Near(new Vector3(0.9f, 0.7f, 0.6f), body.GetShaderParameter("lit_color").AsVector3().ToEvil(), "and the lit one");
         Godot.ShaderMaterial line = body.NextPass as Godot.ShaderMaterial ?? throw new CheckFailed("an outlined part has no line");
         Check.Near(0.003f, line.GetShaderParameter("width").AsSingle(), "as wide as its package says");
+        Check.Near(0f, line.GetShaderParameter("least_share").AsSingle(), "with no smallest share when the package gives none");
         Check.True(search.Material("face").NextPass is null, "a part without a line gets none");
         Check.Equal(RenderLayers.Characters, search.Mesh("body")!.Layers, "on the layer the key light reaches");
         Check.Near(1f, search.Material("face").GetShaderParameter("paint_a_amount").AsSingle(), "the face keeps its picture");

@@ -12,7 +12,7 @@ internal sealed class RealSurface : SurfaceLook
         Shader shader = shaders.For(matter.Kind);
         HashSet<string> known = Known(shader);
         Material.Shader = shader;
-        Material.SetShaderParameter(Tone, matter.Tone.ToGodot());
+        Material.SetShaderParameter(Tone, new Godot.Color(matter.Tone.X, matter.Tone.Y, matter.Tone.Z));
         foreach (KeyValuePair<string, string> picture in matter.Pictures)
         {
             Require(known, picture.Key, name, matter.Kind);

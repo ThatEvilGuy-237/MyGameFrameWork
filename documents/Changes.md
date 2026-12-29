@@ -1,12 +1,32 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.20 (December 2026)
+
+For the turn-based game's painted heroes, who sank into the dark rooms they walk through: the light of the room and the
+drawn line together. And surfaces that say what they are made of. A package made for 0.4.19 loads and looks the same.
+
+**New**
+
+| What | Where |
+|---|---|
+| `CharacterShading.LifelikeAndOutline`: lit by the scene's lamps, with the package's line and a thin lighter edge inside it | [[Characters]], "Shading" |
+| `"least_share"` in a package's outline: the line is never thinner than this share of the picture's height | [[Characters]], "The package" |
+| a surface in `character.json` may say what it is made of: `"matter"` with a kind (`skin`, `cloth`, `hair`, `eye`, `wet`, `plain`), a tone, pictures and amounts | [[Characters]], "Real matters" |
+| cloth can let light through (`through`) and carry embers behind it (`glow`, `glow_strength`) | [[Characters]] |
+
+**Changed behaviour**: `CharacterShading.All` has five entries; a list that shows them gets `Lifelike and outline` at its end.
+
+**Checks**: five Godot tests: the new shading keeps line, lamps and layer apart from the other four, a package's smallest
+line reaches the shader, a matter's tone reaches it as a colour, a matter stays the same in every shading, and a word its
+kind does not know is refused with the surface's name.
 
 ## 0.4.19 (December 2026)
 

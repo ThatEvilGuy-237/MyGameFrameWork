@@ -153,7 +153,8 @@ see "The package" below).
 | `CharacterShading.TwoTones` | each surface in its lit colour where the key light falls on it and its shade colour where it does not or where a shadow lies; the rim and the pictures as the package says |
 | `CharacterShading.TwoTonesAndOutline` | the same with the package's dark line around every part the package outlines: the full designed look |
 | `CharacterShading.Lifelike` | the scene's own lights light the character: soft from light to dark, in each lamp's colour, with the shadows that fall on it and no drawn line. The key light is off. For a scene with real-looking surfaces, where a drawn figure would look pasted in; a scene without lights shows it dark (since 0.4.17) |
-| `CharacterShading.All` | the four in that order, for a list a player chooses from; `Name` is what to show ("Flat", "Two tones", "Two tones and outline", "Lifelike") |
+| `CharacterShading.LifelikeAndOutline` | the same light, with the package's dark line around every part the package outlines, a thin lighter edge in the surface's own colour just inside it, and a little light of its own, so a figure stands clear of a dark room or a wall of its own colour (since 0.4.20) |
+| `CharacterShading.All` | the five in that order, for a list a player chooses from; `Name` is what to show ("Flat", "Two tones", "Two tones and outline", "Lifelike", "Lifelike and outline") |
 | `character.Light` | a tint over one character, its line and all it wears, from the place it stands in: every colour is multiplied by it. White at first. For the drawn shadings, whose colours do not follow the scene's lamps (since 0.4.17) |
 | `Game.Characters.KeyLight` | the way the key light falls, **as the camera sees it**: x to the right, y up, **negative z into the picture** (a positive z falls toward the viewer and lights the characters from behind). It turns with the camera, as the light did in Blender. `CharacterLighting.AsDesigned` (0.55, -0.6, -0.75), the start value, is the light the characters were designed under: from the viewer's upper left |
 
@@ -163,7 +164,7 @@ colour to the last digit on Forward+ (within 2 of 255 on Mobile, within 3 on Com
 
 The key light is the engine's own: it lights characters only, and only characters throw shadows in it, so a hat
 shades a face and an arm shades a coat, while the ground stays as the scene's `Sun` lights it. The scene's lights
-(`Sun`, `Lamp`, `Spotlight`) do not light characters, except under `Lifelike`; a character still throws its shadow on the
+(`Sun`, `Lamp`, `Spotlight`) do not light characters, except under `Lifelike` and `LifelikeAndOutline`; a character still throws its shadow on the
 ground in the `Sun`. The key light's own shadow has a clean edge: its blur is a tenth of Godot's (the soft filter breaks the edge
 between two tones into dots), with its bias raised by the same factor (Godot scales a directional light's bias with
 its blur; a blur of zero gave stripes of shadow acne), so a satchel's flap still throws its small shadow. Every other light keeps the game's soft filter. Godot shares
@@ -189,7 +190,9 @@ young-man/
 
 `character.json` is written by the export step, never by hand. It lists, per mesh, each surface's colours, its
 inside colour and its painted pictures; per piece its slot, the skin it hides and the shapes it sets;
-the outfits; the clips with their faces; the outline's colour and width. A file in a format this engine does not
+the outfits; the clips with their faces; the outline's colour and width in metres, and if the package wants it a
+`"least_share"`: the line is never thinner than that share of the picture's height, however far away the character stands
+(0.0019 is two pixels of 1080), so it stays thin up close and does not vanish across a room. A file in a format this engine does not
 read, a part the model file does not have, a bone the rig does not have, a clip that is not as long as described:
 each is refused when the character is loaded, with the name of what is wrong.
 
@@ -203,6 +206,28 @@ project, from the Blender files of the saved models.
 > The export now keeps such pieces in a part of their own with `"shadow": "off"` (`cap-unshadowed`), and the
 > packages of the turn-based game were exported again. The engine draws what the package says.
 
+### Real matters
+
+Since 0.4.20 a surface can say what it is made of instead of naming its drawn colours:
+
+```json
+{"name": "coat", "matter": {"kind": "cloth", "tone": [1, 1, 1],
+  "pictures": {"colour": "coat-colour", "relief": "coat-relief", "grain": "grain-twill"},
+  "amounts": {"roughness": 0.85, "fuzz": 0.35, "grain_repeats": 88}}}
+```
+
+| Kind | For | Pictures | Amounts |
+|---|---|---|---|
+| `skin` | faces, hands | `colour`, `relief`, `finish`, `grain` | `roughness`, `shine`, `through` (light that goes in and comes out red), `relief_depth`, `grain_repeats`, `grain_depth` |
+| `cloth` | everything woven or knitted; seen from both sides | `colour`, `relief`, `grain`, `grain_light`, `glow` | `roughness`, `shine`, `fuzz` (the light edge of wool), `through`, `glow_strength`, `relief_depth`, `grain_repeats`, `grain_depth`, `grain_strength` |
+| `hair` | ribbons with single hairs painted on them; the corners' colour is the colour of the lock | `colour` with an alpha | `cut`, `roughness`, `shine`, `gleam` |
+| `eye`, `wet` | the eyeball, and the clear wet shell over it | `colour` | `roughness`, `shine` |
+| `plain` | leather, wax, metal | `colour`, `relief` | `roughness`, `shine`, `metal`, `relief_depth` |
+
+`tone` is a colour as on the screen and is multiplied with the picture. A matter is lit by the scene's own lamps in every
+`CharacterShading`, has no drawn line, and takes `character.Light` like any other surface. A word its kind does not know
+is refused when the character is loaded, with the surface's name. One character can mix matters and drawn surfaces.
+
 ## What Godot does not do, and how the engine does it
 
 | Godot has no | The engine |
@@ -213,7 +238,7 @@ project, from the Blender files of the saved models.
 | material that carries Blender's two tones | a second shader: the lit or the shade colour, chosen by the key light and its shadows, with the rim, the inside colour, and the painted layers with their shade tints |
 | outline | a second pass that draws the part a little larger, back faces only, never thinner than one pixel and never into a shadow map. It goes out along the average normal of the corners that meet at a point, as Blender's line does, so it stays closed where a cap or a bag has hard edges |
 | light for characters only | the key light, on a layer of its own, turned with the camera |
-| soft light on a drawn figure | a third shader (`Lifelike`): each lamp's light wrapped a little round the form, its darker side tinted a third of the way to the package's shade colour, a weak wide highlight |
+| soft light on a drawn figure | a third shader (`Lifelike`): each lamp's light wrapped a little round the form, its darker side tinted a third of the way to the package's shade colour, a weak wide highlight. `LifelikeAndOutline` is the same file with its lighter edge switched on; only surfaces that really curve get the edge, or a flat side seen from beside would light up whole |
 | face pictures that follow an animation | reads the clip's faces and swaps the pictures |
 
 A pixel of a surface is a colour its package names (with `Flat` its lit colour, with two tones its lit or its
@@ -227,5 +252,5 @@ server's checks run on Compatibility, the game on the PC runs Forward+. A charac
 shadow onto the character itself are not drawn.
 
 Not built: effects on a character, showing an expression on demand (the packages carry them, only clips use
-them), physics on hair or cloth, weapons in the hand, a key light fixed in the world (it always turns with the
+them), physics on hair or cloth (the turn-based game works its hanging cloth out beforehand and keeps it in bones), weapons in the hand, a key light fixed in the world (it always turns with the
 camera), a shading per character.

@@ -568,3 +568,10 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   softness)` in metres ([[Decisions]] 112), over Godot's practical camera attributes with the blur growing as in a lens
   (its negative transition). It does nothing on the Compatibility renderer, which the engine's drawing tests use, so its
   picture is checked in the game. 104 pure, 210 Godot and 9 drawing tests.
+- 2026-12-28 R46: **The line back in the lamplight, and real matters (0.4.20).** The owner chose painted anime heroes for the
+  turn-based game and asked for an outline that is a bit visible, "so that they dont mold in to background". Added:
+  `LifelikeAndOutline` ([[Decisions]] 115) and a smallest width for the line ([[Decisions]] 116), looked at in six rooms
+  of the game, front, back and up close. Also in: the matters of R45, with the tone as a colour (gloves had come out nearly
+  white, [[Decisions]] 114) and cloth that lets light through. The game went back from real people to drawn ones the same
+  day, so no package uses a matter yet. 104 pure, 214 Godot
+  and 9 drawing tests.

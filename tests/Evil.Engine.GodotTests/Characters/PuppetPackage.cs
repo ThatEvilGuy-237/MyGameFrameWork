@@ -24,10 +24,15 @@ internal sealed class PuppetPackage
 
     public string Folder { get; }
 
-    public void Refuses(string from, string to, params string[] because)
+    public void Tell(string from, string to)
     {
         string told = Path.Combine(Folder, "character.json");
         File.WriteAllText(told, File.ReadAllText(told).Replace(from, to));
+    }
+
+    public void Refuses(string from, string to, params string[] because)
+    {
+        Tell(from, to);
         ContentLibrary content = new ContentLibrary(Root);
         void Load() => content.Character("puppet");
         foreach (string part in because)

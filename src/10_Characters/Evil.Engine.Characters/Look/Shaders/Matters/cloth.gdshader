@@ -11,6 +11,9 @@ uniform float relief_depth = 1.0;
 uniform float grain_repeats = 1.0;
 uniform float grain_depth = 0.0;
 uniform float grain_strength = 0.0;
+uniform sampler2D glow : source_color, hint_default_black, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float glow_strength = 0.0;
+uniform float through = 0.0;
 uniform float roughness = 0.85;
 uniform float shine = 0.25;
 uniform float fuzz = 0.2;
@@ -25,4 +28,6 @@ void fragment() {
 	SPECULAR = shine;
 	RIM = fuzz;
 	RIM_TINT = 0.7;
+	BACKLIGHT = ALBEDO * through;
+	EMISSION = texture(glow, UV).rgb * glow_strength;
 }
