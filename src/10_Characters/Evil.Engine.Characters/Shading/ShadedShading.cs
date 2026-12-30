@@ -1,3 +1,4 @@
+using Evil.Engine.Platform;
 using Godot;
 
 namespace Evil.Engine.Characters;
@@ -8,7 +9,7 @@ internal abstract class ShadedShading : CharacterShading
 
     internal override void Place(MeshInstance3D mesh, ShadowRole role)
     {
-        mesh.Layers = Layer;
+        RenderLayers.Move(mesh, Layer);
         if (role == ShadowRole.Only)
         {
             mesh.Visible = true;

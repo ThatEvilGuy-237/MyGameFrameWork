@@ -11,7 +11,7 @@ internal sealed class FlatShading : CharacterShading
 
     internal override void Place(MeshInstance3D mesh, ShadowRole role)
     {
-        mesh.Layers = RenderLayers.World;
+        RenderLayers.Move(mesh, RenderLayers.World);
         if (role == ShadowRole.Only)
         {
             mesh.Visible = false;

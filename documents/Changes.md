@@ -1,12 +1,22 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.22, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.22 (December 2026)
+
+A repair. A game built for 0.4.21 builds unchanged and looks the same.
+
+**Repaired**: a game with Forward+ that changed `Game.Characters.Shading` while a scene's lamps shone on a character crashed when that
+scene ended or the game closed. A character that changes between the lamps' layer and the key light's is taken out of sight for the change,
+so every lamp lets go of it first.
+
+**Checks**: a drawing test with a lamp and a character who changes shading, and all drawing tests run a second time on Forward+ (on the processor).
 
 ## 0.4.21 (December 2026)
 

@@ -55,6 +55,21 @@ if grep -qE "leaked at exit|were leaked|still in use at exit|ERROR" "$drawing_te
 fi
 rm -f "$drawing_tests"
 
+if [ -f "${EVIL_SOFTWARE_VULKAN:-/usr/share/vulkan/icd.d/lvp_icd.json}" ]; then
+  echo "== the same drawing tests with a game's own renderer (Forward+, on the processor)"
+  forward_tests="$(mktemp)"
+  if ! bash scripts/drawing-forward.sh "$forward_tests" || grep -qE "^ERROR|were leaked" "$forward_tests"; then
+    grep -E "FAIL|passed|^ERROR|were leaked|crash" "$forward_tests" >&2 || tail -20 "$forward_tests" >&2
+    rm -f "$forward_tests"
+    echo "the drawing tests failed on Forward+" >&2
+    exit 1
+  fi
+  grep -E "Godot drawing tests passed" "$forward_tests"
+  rm -f "$forward_tests"
+else
+  echo "== the drawing tests on Forward+: skipped, no software Vulkan here (set EVIL_SOFTWARE_VULKAN)"
+fi
+
 echo "== import OrbitDemo content (models, textures, fonts)"
 bash scripts/godot.sh --headless samples/OrbitDemo --import > /dev/null
 

@@ -589,3 +589,8 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   and ghosts now start at a third and a light one is stars only. And the fight's own camera hid an enemy behind a hero in half of
   its shots: `Camera.PoseToFrame` says where `Frame` would stand, so a game can try places first. The shading check had been
   reading the game's Postman, who is painted since 29 December and has no two tones left to count: it reads the unpainted people now.
+- 2026-12-30 R48: **A crash at the end of a game that had changed its shading (0.4.22).** The turn-based game's whole tour ended with a segmentation
+  fault after its last picture. The last chapter tries every shading in Debug; on Forward+ Godot keeps a lamp and a mesh paired when the mesh
+  goes to another render layer, and the lamp then lets go of something that is no longer there ([[Decisions]] 120). A drawing test brought it out in
+  eight seconds on software Vulkan (two messages and exit 139), and not at all on Compatibility, where the check had always looked: the
+  drawing tests now run on both. 104 pure, 220 Godot and 10 drawing tests, twice.

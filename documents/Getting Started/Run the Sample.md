@@ -57,6 +57,7 @@ parts, `Update` runs them in order, `Draw` paints the overlay.
 | pure tests | Core and Mathematics, without Godot |
 | Godot tests | every wrapper against real Godot nodes, headless; no Godot leaks at exit |
 | Godot drawing tests | the tests that read Godot's picture (an outline's reach, a faded outlined word), with the Compatibility renderer under xvfb; no errors or leaks |
+| the same on Forward+ | the drawing tests once more with the renderer a game uses, on the processor (software Vulkan; `scripts/drawing-forward.sh`): some faults of Godot show only there. Without software Vulkan the step says it is skipped |
 | import | Godot imports the demo's models, textures, fonts and sounds |
 | frame 90 | the demo renders under xvfb, `documents/screenshots/orbit.png` is saved, no leaks |
 | the overlay's art | `--art` renders the art scene, `documents/screenshots/overlay-art.png` is saved, no errors or leaks; `scripts/edge-check.py` counts blended pixels where three hard (0.4.6) and three smooth (0.4.8) shapes cross a row, and fails if a smooth one has fewer than two; it also fails on any off-colour pixel where parts of one colour meet (two halves on an upright line, two triangles on a slant), hard or smooth; `scripts/text-fade-check.py` fails if the outlined `12` at 0.5 is not the plain `12` at 0.5 inside its letters, or if its outline or the `Halo`'s has a brighter spot |
