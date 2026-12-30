@@ -79,12 +79,20 @@ internal sealed class PuppetPackage
         Godot.Skeleton3D rig = new Godot.Skeleton3D();
         rig.Name = Rig;
         int hips = rig.AddBone("Hips");
-        int head = rig.AddBone("Head");
-        rig.SetBoneParent(head, hips);
-        Godot.Transform3D raised = new Godot.Transform3D(Godot.Basis.Identity, new Godot.Vector3(0f, 1f, 0f));
-        rig.SetBoneRest(head, raised);
-        rig.SetBonePosePosition(head, raised.Origin);
+        Bone(rig, "Head", hips, new Godot.Vector3(0f, 1f, 0f));
+        int hand = Bone(rig, "RightHand", hips, new Godot.Vector3(-0.5f, 0.5f, 0f));
+        Bone(rig, "RightIndexProximal", hand, new Godot.Vector3(-0.1f, 0f, 0.04f));
+        Bone(rig, "RightLittleProximal", hand, new Godot.Vector3(-0.1f, 0f, -0.04f));
         return rig;
+    }
+
+    private static int Bone(Godot.Skeleton3D rig, string name, int parent, Godot.Vector3 from)
+    {
+        int bone = rig.AddBone(name);
+        rig.SetBoneParent(bone, parent);
+        rig.SetBoneRest(bone, new Godot.Transform3D(Godot.Basis.Identity, from));
+        rig.SetBonePosePosition(bone, from);
+        return bone;
     }
 
     private static void Hang(Godot.Node3D root, Godot.Skeleton3D rig, string name, Godot.ArrayMesh mesh)
@@ -93,8 +101,11 @@ internal sealed class PuppetPackage
         part.Name = name;
         part.Mesh = mesh;
         Godot.Skin skin = new Godot.Skin();
-        skin.AddBind(0, Godot.Transform3D.Identity);
-        skin.AddBind(1, new Godot.Transform3D(Godot.Basis.Identity, new Godot.Vector3(0f, -1f, 0f)));
+        for (int bone = 0; bone < rig.GetBoneCount(); bone++)
+        {
+            skin.AddBind(bone, rig.GetBoneGlobalRest(bone).AffineInverse());
+        }
+
         part.Skin = skin;
         rig.AddChild(part);
         part.Owner = root;

@@ -1,12 +1,29 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.23, 0.4.22, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.24, 0.4.23, 0.4.22, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.24 (December 2026)
+
+For the blows of the turn-based game: a thing in the hand, a stripe behind a blade, a drawn picture where it hits. A game built for 0.4.23 builds unchanged and looks the same.
+
+**New**
+
+| What | Where |
+|---|---|
+| `SheetPicture`: one picture out of a sheet, hung in the world, facing the camera, in its own light | [[World]], "A picture out of a sheet" |
+| `Ribbon`: a woven stripe in the air that ages and goes; `Tie` it to a thing and it follows without a gap | [[World]], "A ribbon in the air" |
+| `CharacterModel.Hand(HandSide)`: the inside of a fist, to put a thing in | [[Characters]], "A thing in the hand" |
+| `CharacterModel.Hide(piece)`, `Show(piece)`, `Wears(piece)` | [[Characters]], "CharacterModel" |
+| `"takes_shadow": false` on a part of a package: no shadow falls on it. For faces | [[Characters]], "The package" |
+
+**Checks**: eleven new tests, five of them drawn: a sheet shows one picture at a time in its own colours, faces the camera until it is told not to, stands before what it is on; a
+ribbon is seen where it was laid and not across a break; a tied one lies where the thing is when the picture is drawn; a face stays lit behind a wall that darkens the body.
 
 ## 0.4.23 (December 2026)
 

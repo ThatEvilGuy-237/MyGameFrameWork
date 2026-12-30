@@ -1,6 +1,6 @@
 ---
 tags: [api, world]
-aliases: [WorldObject, Shapes, Materials]
+aliases: [SheetPicture, Ribbon, WorldObject, Shapes, Materials]
 ---
 
 # World
@@ -206,6 +206,55 @@ the street, haze from 14 to 70, the hero walking at the speed of his feet, the l
 A change to `Unshaded`, `BothSides`, `ClearParts`, `PictureGlows` or to having a texture or not shows from the next
 frame on: Godot makes the material's shader again at the end of the frame. Colours, `Glow`, `GlowStrength`,
 `Roughness`, `Metallic` and `Order` change at once.
+
+### A picture out of a sheet
+
+A splash, a spark, a stamp that hits: many pictures on one sheet, one of them shown at a time. `SheetPicture` hangs in
+the world, faces the camera by itself and shows its own colours in the dark (since 0.4.24).
+
+```csharp
+SheetPicture burst = World.Add(new SheetPicture(Game.Content.Texture("strokes/cut.png"), 4, 3, new Vector2(2.3f, 2.3f)));
+burst.Position = chest;
+burst.Turn = 38f;
+burst.Toward = 0.6f;
+burst.Shown = 0;
+```
+
+| Member | What |
+|---|---|
+| `Shown`, `Pictures` | which picture of the sheet, from 0; how many there are. The game counts: twelve pictures at 24 a second is half a second |
+| `Turn` | degrees round the line of sight |
+| `Toward` | how many metres nearer to the camera it is drawn, at the same size and place on the screen: a burst on a chest stands before the chest |
+| `Strength` | its light, 1 as painted; above 1 it blooms where `Atmosphere.Glow` is on |
+| `There` | 1 all of it, 0 nothing |
+| `FacesCamera` | off for a picture that lies on a floor or hangs on a wall; then its `Rotation` counts |
+| `Order` | as `Material.Order` |
+
+> [!important] The sheet holds light, not paint
+> Red, green and blue in the file are what the picture **adds**, already multiplied by how much of it is there; the
+> fourth channel is only how much it **hides**. So one sheet can hold a black edge (hides, adds nothing), a white core
+> (both) and a glow round it (adds, hides nothing). Import it with `process/fix_alpha_border=false`, or Godot
+> repaints the light in the places that hide nothing.
+
+### A ribbon in the air
+
+A blade leaves a stripe, a thrown letter a thread. `Ribbon` is woven from cuts, each a near and a far edge; it is
+smooth between them, fades with age and is gone after its seconds (since 0.4.24).
+
+```csharp
+Ribbon stripe = World.Add(new Ribbon(Game.Content.Texture("strokes/weave-tartan.png"), 0.3f));
+stripe.Metres = 1.3f;
+stripe.Tie(hero.Hand(HandSide.Right), new Vector3(0f, 0.24f, 0f), new Vector3(0f, 0.86f, 0f));
+```
+
+`Tie` lets the ribbon lay its own cuts, one a picture, where the thing really is when the picture is drawn; `Untie`
+lets go. `Lay(near, far)` lays a cut by hand, `Break()` starts a new stroke, `IsGone` says when nothing is left. Call
+`Update(seconds)` every frame: that is its age, so a game that stands still for a blink keeps its ribbons standing too.
+
+> [!note] Why a ribbon is tied and not laid by the game
+> A clip moves a hand after the game's `Update` and the hand's place is final only when the picture is about to be
+> drawn. A game that reads the hand in `Update` gets the place of the picture before: at 24 pictures a second the
+> stripe ended half a metre behind the sword (seen in the turn-based game's tour).
 
 ## Models
 

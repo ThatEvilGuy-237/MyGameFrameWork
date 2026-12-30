@@ -9,7 +9,7 @@ internal class TwoToneShading : ShadedShading
 
     private protected override uint Layer => RenderLayers.Characters;
 
-    internal override Shader SurfaceShader(LookShaders shaders) => shaders.TwoTones;
+    internal override Shader SurfaceShader(LookShaders shaders, PartDescription part) => shaders.TwoTones;
 
     internal override void Light(KeyLight key) => key.Shine(true);
 }

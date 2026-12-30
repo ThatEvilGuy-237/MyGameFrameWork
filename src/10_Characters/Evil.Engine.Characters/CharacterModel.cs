@@ -14,6 +14,8 @@ public sealed class CharacterModel : WorldObject
     private readonly Wardrobe _wardrobe;
     private readonly FaceTicker _faces;
     private readonly ShadingFollower _shading;
+    private readonly Dictionary<HandSide, WorldObject> _hands = new Dictionary<HandSide, WorldObject>();
+    private readonly Skeleton3D _rig;
 
     internal CharacterModel(CharacterDescription told, ICharacterFiles files, LookKit kit, CharacterLighting lighting)
         : base(new Node3D(), told.Name)
@@ -24,6 +26,7 @@ public sealed class CharacterModel : WorldObject
         LoadedScene body = Hung(files.Scene(told.Body.File));
         try
         {
+            _rig = body.Skeleton;
             _look = new CharacterLook(told.Outline, kit, new PictureBook(told.Pictures, files), lighting.Shading);
             foreach (PartDescription part in told.Body.Parts)
             {
@@ -99,6 +102,32 @@ public sealed class CharacterModel : WorldObject
         ArgumentException.ThrowIfNullOrWhiteSpace(piece);
         RequireAlive();
         _wardrobe.TakeOff(piece);
+    }
+
+    public bool Wears(string piece) => _wardrobe.Wears(piece);
+
+    public void Hide(string piece) => Show(piece, false);
+
+    public void Show(string piece) => Show(piece, true);
+
+    public WorldObject Hand(HandSide side)
+    {
+        RequireAlive();
+        if (!_hands.TryGetValue(side, out WorldObject? hand))
+        {
+            hand = new WorldObject(new HandGrip(_rig, side).Made(Source), $"{side}Hand");
+            Adopt(hand);
+            _hands[side] = hand;
+        }
+
+        return hand;
+    }
+
+    private void Show(string piece, bool shown)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(piece);
+        RequireAlive();
+        _wardrobe.Show(piece, shown);
     }
 
     private LoadedScene Hung(Node3D body)

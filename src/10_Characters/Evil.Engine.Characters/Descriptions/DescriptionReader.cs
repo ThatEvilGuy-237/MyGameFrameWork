@@ -6,6 +6,7 @@ namespace Evil.Engine.Characters;
 internal sealed class DescriptionReader
 {
     private const int Format = 1;
+    private const string TakesShadow = "takes_shadow";
 
     private readonly string _source;
 
@@ -52,7 +53,8 @@ internal sealed class DescriptionReader
         List<PartDescription> parts = new List<PartDescription>();
         foreach (JsonFields part in told.Rows("parts"))
         {
-            parts.Add(new PartDescription(part.Text("name"), part.Flag("outline"), part.Word<ShadowRole>("shadow"), Surfaces(part)));
+            bool takesShadow = !part.Has(TakesShadow) || part.Flag(TakesShadow);
+            parts.Add(new PartDescription(part.Text("name"), part.Flag("outline"), part.Word<ShadowRole>("shadow"), takesShadow, Surfaces(part)));
         }
 
         return new PieceDescription(told.Text("file"), parts);

@@ -600,3 +600,9 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   Two faults showed only on the card, in the game's rooms. Black blobs with a white glow: `1 - abs(dot(normal, view))` can come out a hair below zero, `pow` of that is no number, and
   one such pixel is spread by the glow over a hundred. The dot is held at 1 now. And a film in the air above the open bell: a material that only adds light still gets the fog's
   light added, also where it draws nothing; every such shader of the seven effects has `fog_disabled` now.
+- 2026-12-30 R50: **What a blow needs (0.4.24).** Every hero of the game gets blows of their own: a letter that flies, a sword that leaves a stripe of tartan, a page of an anatomy book where a bullet
+  hits. For that the engine had no hand to put a thing in, no stripe and no drawn picture in the world. `Hand(side)` works the inside of a fist out from three bones, so it fits every rig;
+  `SheetPicture` shows one picture of a sheet; `Ribbon` is woven from cuts with a smooth curve between them (at 24 pictures a second a sword's arc is four cuts, and straight pieces between
+  them were a folding ruler). The first ribbon was laid by the game and ended half a metre behind the sword: the clip moves the hand after the game's `Update`. Now a ribbon is tied to the hand and laid just
+  before the picture is drawn. And because the camera goes to a face before every blow, the faces were seen at a size they never had: a hat's shadow lay across a cheek in small stairs. A face takes no thrown shadow
+  any more; the package says which part is a face. The tests also found that a shape with a wrong size left a node behind, because it was checked after the node was made; the values are checked first now.

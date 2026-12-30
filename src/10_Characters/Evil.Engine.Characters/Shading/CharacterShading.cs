@@ -24,7 +24,7 @@ public abstract class CharacterShading
 
     public override string ToString() => Name;
 
-    internal abstract Shader SurfaceShader(LookShaders shaders);
+    internal abstract Shader SurfaceShader(LookShaders shaders, PartDescription part);
 
     internal abstract void Place(MeshInstance3D mesh, ShadowRole role);
 

@@ -1,6 +1,6 @@
 ---
 tags: [api, characters]
-aliases: [CharacterModel, Clothing, Clips, CharacterShading, CharacterLighting, Shading, Key light, Outline, BodyEffect, BodyEffects, Effects]
+aliases: [CharacterModel, HandSide, Clothing, Clips, CharacterShading, CharacterLighting, Shading, Key light, Outline, BodyEffect, BodyEffects, Effects]
 ---
 
 # Characters
@@ -49,7 +49,9 @@ character of its own; two from one package share the files, not the clothing or 
 | `Clothing`, `Outfits` | the names its package brings |
 | `Wear(piece)` | puts one piece on. A piece has a slot (`head`, `outer`, `feet`, ...): a second piece for the same slot takes the first one off |
 | `WearOutfit(outfit)` | puts on every piece of a named outfit |
-| `TakeOff(piece)`, `Worn` | takes a piece off; what it wears now |
+| `TakeOff(piece)`, `Worn`, `Wears(piece)` | takes a piece off; what it wears now |
+| `Hide(piece)`, `Show(piece)` | out of sight and back, still worn: a sword that comes out of its scabbard (since 0.4.24) |
+| `Hand(side)` | the hand as a `WorldObject` to put a thing in, see below (since 0.4.24) |
 | `Clips` | the animations on its rig, see below |
 | `Effects` | what has come over it: rage, a stun, a rift under its feet, see "Effects" below (since 0.4.21) |
 | `Source` | where it was loaded from |
@@ -61,6 +63,19 @@ Clothing is not a paint job and not part of the body. Each piece is its own file
 `Wear` hangs it on the character's own rig, so it moves with every clip. A piece also says which skin it covers
 and which shapes it needs (a hat presses the hair): the engine hides that skin and sets those shapes while the
 piece is worn, and undoes both when it comes off.
+
+### A thing in the hand
+
+```csharp
+WorldObject letter = hero.Hand(HandSide.Right).Add(envelope);
+```
+
+`Hand` gives the inside of the closed fist, in every clip where the hand is: up (`+Y`) comes out at the thumb, forward (`-Z`) goes on along the fingers.
+A torch stands up in it, a pistol points where the fist points. The place is worked out from the wrist and the first joints of the index and the little finger, so it fits every
+rig with those names; a rig without the hand is refused with the name of the bone it lacks.
+
+A thing that belongs to the character (a sword, a pistol) is better made in Blender as a piece of clothing on the
+hand's bone: it is lit, drawn and outlined like the rest. `Wear` it, `Hide` it until it is needed.
 
 ## Clips
 
@@ -254,6 +269,10 @@ project, from the Blender files of the saved models.
 > part (`cap`, `bowler`, `brim`), so in 0.4.9 the whole peak shaded the faces of every hat wearer down to the eyes.
 > The export now keeps such pieces in a part of their own with `"shadow": "off"` (`cap-unshadowed`), and the
 > packages of the turn-based game were exported again. The engine draws what the package says.
+>
+> Since 0.4.24 a part can also say `"takes_shadow": false`: under `Lifelike` and `LifelikeAndOutline` no shadow falls on it. The faces say so. A lamp's shadow map has steps
+> of about a centimetre, and the edge of a hat or a scarf cut a face in two with a row of small stairs as soon as the camera came near. A face keeps its light and its dark side
+> and the shadow that is painted under the hair; as in drawn anime, nothing else is thrown on it. A part that does not say it takes shadows as before.
 
 ### Real matters
 
@@ -303,5 +322,5 @@ server's checks run on Compatibility, the game on the PC runs Forward+. A charac
 shadow onto the character itself are not drawn.
 
 Not built: showing an expression on demand (the packages carry them, only clips use
-them), physics on hair or cloth (the turn-based game works its hanging cloth out beforehand and keeps it in bones), weapons in the hand, a key light fixed in the world (it always turns with the
+them), physics on hair or cloth (the turn-based game works its hanging cloth out beforehand and keeps it in bones), a key light fixed in the world (it always turns with the
 camera), a shading per character.

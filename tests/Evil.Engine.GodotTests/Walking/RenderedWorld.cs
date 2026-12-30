@@ -54,6 +54,11 @@ internal sealed class RenderedWorld : IDisposable
             placed.ForceUpdateTransform();
         }
 
+        if (node is Godot.Skeleton3D rig)
+        {
+            rig.Notification((int)Godot.Skeleton3D.NotificationUpdateSkeleton);
+        }
+
         foreach (Godot.Node child in node.GetChildren())
         {
             Settle(child);

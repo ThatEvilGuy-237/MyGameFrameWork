@@ -1,5 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
+#ifdef TAKES_NO_SHADOW
+render_mode shadows_disabled;
+#endif
 
 const float WRAP = 0.3;
 const float SHARE_OF_SHINE = 0.5;

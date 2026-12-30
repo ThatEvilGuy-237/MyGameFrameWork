@@ -51,7 +51,7 @@ internal sealed class PartLook
     public void Restyle(CharacterShading shading, LookShaders shaders, ShaderMaterial line)
     {
         shading.Place(_mesh, _part.Shadow);
-        Shader shader = shading.SurfaceShader(shaders);
+        Shader shader = shading.SurfaceShader(shaders, _part);
         Material? next = shading.Line(_part, line);
         foreach (SurfaceLook surface in _surfaces)
         {

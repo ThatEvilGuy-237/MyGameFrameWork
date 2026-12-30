@@ -9,7 +9,8 @@ internal class LifelikeShading : ShadedShading
 
     private protected override uint Layer => RenderLayers.World;
 
-    internal override Shader SurfaceShader(LookShaders shaders) => shaders.Lifelike;
+    internal override Shader SurfaceShader(LookShaders shaders, PartDescription part) =>
+        part.TakesShadow ? shaders.Lifelike : shaders.LifelikeFace;
 
     internal override void Light(KeyLight key) => key.Shine(false);
 }

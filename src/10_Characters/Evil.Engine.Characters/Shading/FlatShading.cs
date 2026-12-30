@@ -7,7 +7,7 @@ internal sealed class FlatShading : CharacterShading
 {
     public override string Name => "Flat";
 
-    internal override Shader SurfaceShader(LookShaders shaders) => shaders.Flat;
+    internal override Shader SurfaceShader(LookShaders shaders, PartDescription part) => shaders.Flat;
 
     internal override void Place(MeshInstance3D mesh, ShadowRole role)
     {

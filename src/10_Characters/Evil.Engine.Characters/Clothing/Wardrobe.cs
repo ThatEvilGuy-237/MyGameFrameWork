@@ -71,6 +71,37 @@ internal sealed class Wardrobe
         throw new ArgumentException($"{_told.Name} is not wearing '{name}'.", nameof(name));
     }
 
+    public bool Wears(string name)
+    {
+        foreach (WornPiece piece in _worn.Values)
+        {
+            if (piece.Name == name)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void Show(string name, bool shown)
+    {
+        foreach (WornPiece piece in _worn.Values)
+        {
+            if (piece.Name == name)
+            {
+                foreach (MeshInstance3D mesh in piece.Meshes)
+                {
+                    mesh.Visible = shown;
+                }
+
+                return;
+            }
+        }
+
+        throw new ArgumentException($"{_told.Name} is not wearing '{name}'.", nameof(name));
+    }
+
     private List<MeshInstance3D> Taken(ClothingDescription told)
     {
         LoadedScene scene = new LoadedScene(_files.Scene(told.Piece.File), _files.Source);
