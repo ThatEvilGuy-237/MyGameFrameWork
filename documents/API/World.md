@@ -225,6 +225,7 @@ burst.Shown = 0;
 | `Shown`, `Pictures` | which picture of the sheet, from 0; how many there are. The game counts: twelve pictures at 24 a second is half a second |
 | `Turn` | degrees round the line of sight |
 | `Toward` | how many metres nearer to the camera it is drawn, at the same size and place on the screen: a burst on a chest stands before the chest |
+| `Floor` | the height of the floor under it, `null` by default. A picture that is larger than the room above the floor is cut off by it in a straight line; told where the floor is, its lower part lies on the floor, and everything that stands there still stands before it (since 0.4.26) |
 | `Strength` | its light, 1 as painted; above 1 it blooms where `Atmosphere.Glow` is on |
 | `There` | 1 all of it, 0 nothing |
 | `FacesCamera` | off for a picture that lies on a floor or hangs on a wall; then its `Rotation` counts |

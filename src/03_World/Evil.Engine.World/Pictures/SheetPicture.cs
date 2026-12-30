@@ -13,6 +13,7 @@ public sealed class SheetPicture : PaintedLight
     private float _turn;
     private float _there = 1f;
     private float _toward;
+    private float? _floor;
     private bool _facesCamera = true;
 
     public SheetPicture(Texture sheet, int across, int down, Vector2 size)
@@ -72,6 +73,17 @@ public sealed class SheetPicture : PaintedLight
             _toward = Finite.Number(value, $"{Name}'s Toward");
             Paint.SetShaderParameter("toward", _toward);
             Reach();
+        }
+    }
+
+    public float? Floor
+    {
+        get => _floor;
+        set
+        {
+            _floor = value is float height ? Finite.Number(height, $"{Name}'s Floor") : null;
+            Paint.SetShaderParameter("lies", _floor.HasValue);
+            Paint.SetShaderParameter("ground", _floor ?? 0f);
         }
     }
 

@@ -8,6 +8,13 @@ aliases: [Release notes, What changed, 0.4.25, 0.4.24, 0.4.23, 0.4.22, 0.4.21, 0
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
 
+## 0.4.26 (December 2026)
+
+A game built for 0.4.25 builds unchanged and looks the same.
+
+**New**: `SheetPicture.Floor`, the height of the floor under a picture. A burst behind a thing at chest height reaches below the floor and was cut off there in a straight line; now its lower part
+lies on the floor ([[World]], "A picture out of a sheet").
+
 ## 0.4.25 (December 2026)
 
 A repair. A game built for 0.4.24 builds unchanged; only a part with `"takes_shadow": false` looks different.

@@ -609,3 +609,6 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   **And 0.4.25 an hour later:** with the thrown shadows gone there was still a light stripe with stairs on the postman's cheek. It was our own lighter edge: it is drawn where a surface bends, the bend is the change of the normal from
   pixel to pixel, and inside a triangle that change is one number, so the stripe followed the mesh. A face takes its edge from the angle alone now. A third stain, brown and hard, was not the engine's at all: the game's paint had the shade of
   his scarf on his jaw.
+- 2026-12-30 R51: **A picture that lies on the floor (0.4.26).** The game's blows are real things now, and behind each stands one drawn burst of ink for a blink. It hangs at chest height and is larger than a person, so the
+  floor cut it off in a straight line, which in a still looks like a fault. A card cannot be bent out of the way, but it can say how deep each of its dots lies: a dot below the floor takes the depth of the place where the look
+  through it meets the floor, a centimetre above. So the lower part lies on the floor, and whoever stands there still stands before it. One drawing test, on both renderers.

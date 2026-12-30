@@ -83,4 +83,28 @@ internal static class SheetPictureTests
         picture.Toward = 0.8f;
         Check.True(view.Middle().R > 0.95f, "drawn 0.8 metres nearer it stands before the box");
     }
+
+    [Test]
+    [Draws]
+    public static void APictureLiesOverItsFloorAndBehindWhatStandsOnIt()
+    {
+        using RenderedWorld view = new RenderedWorld(64, 48);
+        using FilledPicture sheet = new FilledPicture(Red, Red);
+        Box ground = view.Root.Add(new Box(new Vector3(20f, 0.2f, 20f), Color.White));
+        ground.Material = Material.Glowing(Color.White);
+        ground.Position = new Vector3(0f, -0.1f, 0f);
+        SheetPicture picture = view.Root.Add(new SheetPicture(sheet.Texture, 1, 1, new Vector2(4f, 4f)));
+        picture.Position = new Vector3(0f, 0.5f, 0f);
+        view.Look(new Vector3(0f, 2f, 4f), new Vector3(0f, 0f, 1f));
+        Check.True(view.Middle().G > 0.5f, $"what hangs below the floor is cut off by it ({view.Middle()})");
+        picture.Floor = 0f;
+        Godot.Color lying = view.Middle();
+        Check.True(lying.R > 0.95f && lying.G < 0.05f, $"told where the floor is, it lies on it ({lying})");
+        Box standing = view.Root.Add(new Box(new Vector3(0.5f, 0.5f, 0.5f), Color.White));
+        standing.Material = Material.Glowing(Color.White);
+        standing.Position = new Vector3(0f, 0.25f, 1.4f);
+        Check.True(view.Middle().G > 0.5f, $"what stands on the floor still stands before it ({view.Middle()})");
+        void LieOnNothing() => picture.Floor = float.NaN;
+        Check.Throws<ArgumentException>(LieOnNothing, "Floor");
+    }
 }
