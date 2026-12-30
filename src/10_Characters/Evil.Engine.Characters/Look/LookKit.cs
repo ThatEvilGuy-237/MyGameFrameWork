@@ -6,11 +6,14 @@ internal sealed class LookKit : IDisposable
 
     public MatterShaders Matters { get; } = new MatterShaders();
 
-    public LineNormals Lines { get; } = new LineNormals();
+    public DrawnMeshes Meshes { get; } = new DrawnMeshes();
+
+    public EffectShaders Effects { get; } = new EffectShaders();
 
     public void Dispose()
     {
-        Lines.Dispose();
+        Meshes.Dispose();
+        Effects.Dispose();
         Matters.Dispose();
         Shaders.Dispose();
     }

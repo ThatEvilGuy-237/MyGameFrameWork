@@ -21,6 +21,7 @@
     <EmbeddedResource Include="Look\Shaders\Matters\eye.gdshader" LogicalName="matter-eye.gdshader" />
     <EmbeddedResource Include="Look\Shaders\Matters\wet.gdshader" LogicalName="matter-wet.gdshader" />
     <EmbeddedResource Include="Look\Shaders\Matters\plain.gdshader" LogicalName="matter-plain.gdshader" />
+    <EmbeddedResource Include="Look\Shaders\Effects\*.*" LogicalName="effect-%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

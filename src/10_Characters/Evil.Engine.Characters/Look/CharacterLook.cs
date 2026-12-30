@@ -19,6 +19,7 @@ internal sealed class CharacterLook
         _kit = kit;
         _pictures = pictures;
         Shading = shading;
+        Skins = new SkinStack(_line);
         _line.Shader = kit.Shaders.Line;
         _line.SetShaderParameter("line_color", outline.Colour.ToGodot());
         _line.SetShaderParameter("width", outline.Width);
@@ -26,6 +27,8 @@ internal sealed class CharacterLook
     }
 
     public CharacterShading Shading { get; private set; }
+
+    public SkinStack Skins { get; }
 
     public Color Light
     {
@@ -43,9 +46,9 @@ internal sealed class CharacterLook
 
     public void Paint(MeshInstance3D mesh, PartDescription part)
     {
-        if (part.IsLined)
+        if (part.Shadow != ShadowRole.Only)
         {
-            mesh.Mesh = _kit.Lines.For(mesh.Mesh);
+            mesh.Mesh = _kit.Meshes.For(mesh.Mesh);
         }
 
         PartLook look = new PartLook(mesh, part, _pictures, _kit.Matters);
@@ -53,9 +56,17 @@ internal sealed class CharacterLook
         look.Show(_swaps);
         look.StandIn(_light);
         _parts[mesh] = look;
+        if (part.Shadow != ShadowRole.Only)
+        {
+            Skins.Cover(mesh, part);
+        }
     }
 
-    public void Forget(MeshInstance3D mesh) => _parts.Remove(mesh);
+    public void Forget(MeshInstance3D mesh)
+    {
+        _parts.Remove(mesh);
+        Skins.Forget(mesh);
+    }
 
     public void Show(IReadOnlyDictionary<string, string> swaps)
     {
@@ -64,6 +75,8 @@ internal sealed class CharacterLook
         {
             part.Show(swaps);
         }
+
+        Skins.FollowEyes();
     }
 
     public void Restyle(CharacterShading shading)

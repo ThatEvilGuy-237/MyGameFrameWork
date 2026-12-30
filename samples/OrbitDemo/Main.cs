@@ -10,6 +10,11 @@ public partial class Main : GameMain
             return ShadingDemo(options);
         }
 
+        if (options.EffectsContent is not null)
+        {
+            return EffectsDemo(options);
+        }
+
         if (options.WalkPackage is not null)
         {
             return StreetDemo(options);
@@ -52,6 +57,16 @@ public partial class Main : GameMain
         return GameBuilder.Create(new WindowSettings("Evil Engine moves demo", 1280, 720))
             .Content("res://content")
             .Start(new MovesScene(options.MovesPackage!, shots))
+            .Build();
+    }
+
+    private static GameHost EffectsDemo(SampleOptions options)
+    {
+        string shots = options.CapturePath ?? throw new ArgumentException("--effects needs --capture <file.png>: the scene saves its pictures next to it.");
+        return GameBuilder.Create(new WindowSettings("Evil Engine effects demo", 1280, 720))
+            .Graphics(new GraphicsSettings(EdgeSmoothing.X4, PictureSmoothing.Off, 1f))
+            .Content(options.EffectsContent!)
+            .Start(new EffectsScene(shots))
             .Build();
     }
 

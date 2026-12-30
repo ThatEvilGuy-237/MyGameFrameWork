@@ -102,6 +102,15 @@ else
   echo "== character shading: skipped, no package at $shading_content/characters/postman (set EVIL_SHADING_CONTENT)"
 fi
 
+if [ -f "$shading_content/characters/postman/character.json" ] && [ -f "$shading_content/characters/strongman/character.json" ]; then
+  echo "== effects over two people (OrbitDemo --effects), and nothing left of them after Clear"
+  effects_sheet="$(mktemp --suffix .png)"
+  bash scripts/effects-shot.sh "$effects_sheet" | grep -E "^(ok|FAIL)"
+  rm -f "$effects_sheet"
+else
+  echo "== effects: skipped, no packages at $shading_content/characters (set EVIL_SHADING_CONTENT)"
+fi
+
 walk_package="${EVIL_WALK_PACKAGE:-/mnt/hdd/projects/turn-based-game-data/packages/postman}"
 if [ -f "$walk_package/character.json" ] && grep -q '"metres"' "$walk_package/character.json"; then
   echo "== the street walked and its map (OrbitDemo --street), fed from code"

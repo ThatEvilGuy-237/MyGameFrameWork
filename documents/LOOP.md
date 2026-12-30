@@ -575,3 +575,13 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   white, [[Decisions]] 114) and cloth that lets light through. The game went back from real people to drawn ones the same
   day, so no package uses a matter yet. 104 pure, 214 Godot
   and 9 drawing tests.
+- 2026-12-30 R47: **What comes over somebody, you see (0.4.21).** The owner's six effects from the dashboard (rage, the other
+  side, a stun, a Mend, broken, a demon) for the fights of the turn-based game. Added: `CharacterModel.Effects` with six
+  `BodyEffect`s by strength ([[Decisions]] 117 to 119). The maths is the dashboard's; what it did on the finished picture is done
+  here with skins over the body: a repaint that reads the lit picture behind it, larger skins pushed behind the body for flames,
+  rings and the demon's own shape, two ghosts that each lie one deep (the stencil), and a small stand of quads and tubes that
+  follows hips and head. Found on the way: a skin's corners are moved by the bones before a shader sees them, so every drawn mesh
+  now carries its rest places (`DrawnMeshes`, once `LineNormals`); `pow` of a negative number is nothing on some drivers and tore
+  the demon's face in two on the processor's Vulkan, so squares are multiplied; a name the game already had (`CharacterEffect`)
+  made the engine's type `BodyEffect`. Looked at on seven bodies from a floating dust sheet to a cape, from behind, lying down, two
+  effects at once, at low strengths, and on both renderers. 104 pure, 220 Godot and 9 drawing tests.

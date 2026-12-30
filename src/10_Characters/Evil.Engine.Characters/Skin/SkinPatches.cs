@@ -65,7 +65,7 @@ internal sealed class SkinPatches
         Godot.Collections.Array arrays = _arrays.Duplicate();
         arrays[(int)Mesh.ArrayType.Index] = kept;
         ArrayMesh shown = new ArrayMesh();
-        shown.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: _whole.SurfaceGetFormat(0) & Mesh.ArrayFormat.FlagUse8BoneWeights);
+        shown.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: DrawnMeshes.Flags(_whole, 0));
         return shown;
     }
 }

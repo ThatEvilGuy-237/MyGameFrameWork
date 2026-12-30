@@ -38,6 +38,7 @@ public sealed class CharacterModel : WorldObject
             _shading = new ShadingFollower(lighting, _look);
             _shading.Name = "Shading";
             Node.AddChild(_shading);
+            Effects = new BodyEffects(new EffectBody(Node, body.Skeleton, told, _look.Skins, kit.Effects));
         }
         catch
         {
@@ -57,6 +58,8 @@ public sealed class CharacterModel : WorldObject
     public IReadOnlyList<string> Worn => _wardrobe.Worn;
 
     public CharacterClips Clips { get; }
+
+    public BodyEffects Effects { get; }
 
     public Color Light
     {

@@ -1,6 +1,6 @@
 ---
 tags: [api, characters]
-aliases: [CharacterModel, Clothing, Clips, CharacterShading, CharacterLighting, Shading, Key light, Outline]
+aliases: [CharacterModel, Clothing, Clips, CharacterShading, CharacterLighting, Shading, Key light, Outline, BodyEffect, BodyEffects, Effects]
 ---
 
 # Characters
@@ -31,6 +31,11 @@ package's own.
 > Since 0.4.9 a game chooses how much of the designed look it shows (owner, 2026-11-28: "now apply shading"): the
 > plain colours (`Flat`, the default), or the two tones and the outline the character was designed with. Both come
 > from the package; the engine adds no colour of its own.
+>
+> Since 0.4.21 there are effects too, because the owner asked for them in newer words (2026-12-29: "it could be also a
+> character effect. For example, someone put you in dimension space, or they stun you, or they get healed, or they get
+> the boost of rage"). They lie **over** the model while something happens to somebody and leave nothing behind: the
+> model itself stays as Blender made it, and a game that asks for no effect sees none.
 
 ## CharacterModel
 
@@ -46,6 +51,7 @@ character of its own; two from one package share the files, not the clothing or 
 | `WearOutfit(outfit)` | puts on every piece of a named outfit |
 | `TakeOff(piece)`, `Worn` | takes a piece off; what it wears now |
 | `Clips` | the animations on its rig, see below |
+| `Effects` | what has come over it: rage, a stun, a rift under its feet, see "Effects" below (since 0.4.21) |
 | `Source` | where it was loaded from |
 
 A piece that cannot be put on (its file lacks a part, or hangs on a bone the rig does not have) is refused with
@@ -176,6 +182,48 @@ way), and the ground's shadows look as they do under `Flat`. That costs graphics
 Parts that exist only to throw a shadow (a slab under a cap's peak, a shape under the jaw) throw it in the key light
 and are never drawn; with `Flat` they do nothing.
 
+## Effects
+
+```csharp
+hero.Effects[BodyEffect.Rage] = 0.75f;
+hero.Effects[BodyEffect.Heal] = 0.9f;
+hero.Effects[BodyEffect.Rage] = 0f;
+hero.Effects.Clear();
+```
+
+![[r47-effects.png]]
+
+The Postman and the strongman under each effect at three quarters of its strength, drawn by the engine
+(`scripts/effects-shot.sh`). Nothing about an effect is in the package: it is worked out from the body, so it fits every
+character, whatever they wear and however they stand.
+
+| Effect | What it looks like |
+|---|---|
+| `BodyEffect.Rage` | the body in black, red and white-hot, drawn flames that climb off it, sparks, a scorched floor |
+| `BodyEffect.Dimension` | a hole into a starry nowhere opens behind and under the character, who becomes a window into it |
+| `BodyEffect.Stun` | the colour drains away, sparks crawl over the body, two ghosts of it sway to the sides, stars circle the head |
+| `BodyEffect.Heal` | two strands of light wind up round the body, a circle on the floor, crosses that rise, a band of light that passes over |
+| `BodyEffect.Broken` | the body cracks like porcelain over something that glows, and pieces of it come loose |
+| `BodyEffect.Demon` | the character's own shadow stands up behind it, horned, with claws over its shoulders and eyes that look at you |
+
+| Member | What |
+|---|---|
+| `Effects[effect]` | how strong it is, from 0 (not there) to 1 (all of it). Setting it puts the effect on, changes it or takes it off, at once: a game that wants it to grow sets it a little higher every frame. Anything that is not a number from 0 to 1 is refused with the effect's name |
+| `Effects.Shown` | the effects that are on, in the order they came |
+| `Effects.Clear()` | takes every effect off |
+| `BodyEffect.All` | the six in the order of the table, for a list to choose from; `Name` is what to show |
+
+- **Several at once** lie over each other: rage, a demon and the other side colour the body, a stun lies over those, cracks
+  over a stun, and light over everything.
+- **An effect follows the character**: its clip, its place and its size, new clothing, another shading, a body that lies on the
+  floor. It stands upright round somebody who lies down.
+- **It is in the world, not on the screen**: a wall or a friend in front hides it, it lights the room a little in its own
+  colour (a lamp of its own without shadows), and any number of characters can have one.
+- **It throws no shadow and costs nothing while it is off.** On, it draws the character two to seven times more; the first time
+  each effect is used Godot has to prepare its shaders, so a game that minds a hitch shows them once while it loads.
+- Made for Forward+ with `ToneMapping.Filmic` and some `Glow`, which the bright parts bloom in. On the Compatibility renderer
+  they work and come out darker.
+
 ## The package
 
 `Game.Content.Character("characters/young-man")` names a folder:
@@ -240,6 +288,8 @@ is refused when the character is loaded, with the surface's name. One character 
 | light for characters only | the key light, on a layer of its own, turned with the camera |
 | soft light on a drawn figure | a third shader (`Lifelike`): each lamp's light wrapped a little round the form, its darker side tinted a third of the way to the package's shade colour, a weak wide highlight. `LifelikeAndOutline` is the same file with its lighter edge switched on; only surfaces that really curve get the edge, or a flat side seen from beside would light up whole |
 | face pictures that follow an animation | reads the clip's faces and swaps the pictures |
+| a place on the body that stays the same while bones move it | every corner of every drawn mesh carries where it is at rest, so cracks, sparks and bands of light stay on the cloth they began on (Godot moves the corners before a shader sees them) |
+| effects over a character | extra skins hung over each mesh (`MaterialOverlay`): one that repaints the body from what the room's light made of it, and larger ones behind it for flames, rings and shadows; and a small stand of things round the body (sparks, a circle on the floor, stars) that follows its hips and head |
 
 A pixel of a surface is a colour its package names (with `Flat` its lit colour, with two tones its lit or its
 shade colour), whatever the scene's light, fog or time of day. Measured on the strongman in the first picture: the leotard is `#BF3438` on screen and `#BE3438` in Blender's own picture of
@@ -251,6 +301,6 @@ side. The painted pictures do not: on Compatibility they come out paler (the eye
 server's checks run on Compatibility, the game on the PC runs Forward+. A character still throws its shadow on the ground in the scene's `Sun`. Parts that exist only to throw a
 shadow onto the character itself are not drawn.
 
-Not built: effects on a character, showing an expression on demand (the packages carry them, only clips use
+Not built: showing an expression on demand (the packages carry them, only clips use
 them), physics on hair or cloth (the turn-based game works its hanging cloth out beforehand and keeps it in bones), weapons in the hand, a key light fixed in the world (it always turns with the
 camera), a shading per character.

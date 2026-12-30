@@ -2,12 +2,17 @@ using Godot;
 
 namespace Evil.Engine.Characters;
 
-internal sealed class LineNormals : IDisposable
+internal sealed class DrawnMeshes : IDisposable
 {
     private const int TangentSize = 4;
+    private const int PlaceSize = 3;
+    private const Mesh.ArrayFormat RestPlaces = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
+    private const Mesh.ArrayFormat Told = Mesh.ArrayFormat.FlagUse8BoneWeights | (Mesh.ArrayFormat)((long)Mesh.ArrayFormat.FormatCustomMask << (int)Mesh.ArrayFormat.FormatCustom0Shift);
 
     private readonly Dictionary<ulong, ArrayMesh> _made = new Dictionary<ulong, ArrayMesh>();
     private readonly HashSet<ulong> _ours = new HashSet<ulong>();
+
+    public static Mesh.ArrayFormat Flags(ArrayMesh mesh, int surface) => mesh.SurfaceGetFormat(surface) & Told;
 
     public Mesh For(Mesh mesh)
     {
@@ -80,15 +85,30 @@ internal sealed class LineNormals : IDisposable
         Godot.Collections.Array arrays = source.SurfaceGetArrays(surface);
         float[] tangents = Outward(arrays, smooth);
         arrays[(int)Mesh.ArrayType.Tangent] = tangents;
+        arrays[(int)Mesh.ArrayType.Custom0] = AtRest(arrays);
         Godot.Collections.Array<Godot.Collections.Array> shapes = source.SurfaceGetBlendShapeArrays(surface);
         foreach (Godot.Collections.Array shape in shapes)
         {
             shape[(int)Mesh.ArrayType.Tangent] = tangents;
         }
 
-        Mesh.ArrayFormat flags = source.SurfaceGetFormat(surface) & Mesh.ArrayFormat.FlagUse8BoneWeights;
+        Mesh.ArrayFormat flags = source.SurfaceGetFormat(surface) & Mesh.ArrayFormat.FlagUse8BoneWeights | RestPlaces;
         made.AddSurfaceFromArrays(source.SurfaceGetPrimitiveType(surface), arrays, shapes, flags: flags);
         made.SurfaceSetName(made.GetSurfaceCount() - 1, source.SurfaceGetName(surface));
+    }
+
+    private static float[] AtRest(Godot.Collections.Array arrays)
+    {
+        Vector3[] places = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        float[] rest = new float[places.Length * PlaceSize];
+        for (int corner = 0; corner < places.Length; corner++)
+        {
+            rest[corner * PlaceSize] = places[corner].X;
+            rest[(corner * PlaceSize) + 1] = places[corner].Y;
+            rest[(corner * PlaceSize) + 2] = places[corner].Z;
+        }
+
+        return rest;
     }
 
     private static float[] Outward(Godot.Collections.Array arrays, Dictionary<PlaceKey, Vector3> smooth)

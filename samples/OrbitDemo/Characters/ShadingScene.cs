@@ -1,6 +1,6 @@
 namespace OrbitDemo;
 
-internal sealed class ShadingScene(string shots) : Scene
+internal sealed class ShadingScene(string shots) : PictureScene(shots, FramesPerShot)
 {
     private const int FramesPerShot = 8;
     private const float Standing = 0.9f;
@@ -12,12 +12,13 @@ internal sealed class ShadingScene(string shots) : Scene
         new ShadingShot("hand", new Vector3(-0.42f, 0.44f, 0.5f), new Vector3(-0.42f, 0.44f, 0f), 22f),
     ];
 
-    private int _step;
-    private int _frames;
+    protected override int Steps => CharacterShading.All.Count * Shots.Length;
 
-    private CharacterShading Shading => CharacterShading.All[_step / Shots.Length];
+    protected override string Mark => $"{Step / Shots.Length}{Step % Shots.Length}";
 
-    private ShadingShot Shot => Shots[_step % Shots.Length];
+    private CharacterShading Shading => CharacterShading.All[Step / Shots.Length];
+
+    private ShadingShot Shot => Shots[Step % Shots.Length];
 
     protected override void Enter()
     {
@@ -26,31 +27,7 @@ internal sealed class ShadingScene(string shots) : Scene
         stage.Build(World);
         Postman(new Vector3(-0.3f, 0f, 0f), 180f).TakeOff("gloves");
         Postman(new Vector3(0.32f, 0f, 0f), 125f);
-        Aim();
-    }
-
-    protected override void Update(GameTime time)
-    {
-        _frames++;
-        if (_frames == FramesPerShot)
-        {
-            Game.CaptureFrame(Path.ChangeExtension(shots, null) + $"-{_step / Shots.Length}{_step % Shots.Length}.png");
-        }
-
-        if (_frames <= FramesPerShot + 1)
-        {
-            return;
-        }
-
-        _step++;
-        _frames = 0;
-        if (_step == CharacterShading.All.Count * Shots.Length)
-        {
-            Game.Exit();
-            return;
-        }
-
-        Aim();
+        Show();
     }
 
     protected override void Draw(Canvas canvas)
@@ -70,7 +47,7 @@ internal sealed class ShadingScene(string shots) : Scene
         return postman;
     }
 
-    private void Aim()
+    protected override void Show()
     {
         Game.Characters.Shading = Shading;
         Camera.Position = Shot.Eye;

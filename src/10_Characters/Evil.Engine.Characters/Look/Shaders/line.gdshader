@@ -6,6 +6,8 @@ uniform float width = 0.003;
 uniform vec4 surroundings : source_color = vec4(1.0);
 uniform float least_pixels = 1.0;
 uniform float least_share = 0.0;
+uniform vec3 glow_color = vec3(0.0);
+uniform float glow_amount = 0.0;
 
 void vertex() {
 	if (IN_SHADOW_PASS) {
@@ -22,7 +24,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 line = line_color * surroundings.rgb;
+	vec3 line = mix(line_color * surroundings.rgb, glow_color, glow_amount);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	ALBEDO = mix(line * 12.92, 1.055 * pow(max(line, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), line));
 #else
