@@ -612,3 +612,7 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
 - 2026-12-30 R51: **A picture that lies on the floor (0.4.26).** The game's blows are real things now, and behind each stands one drawn burst of ink for a blink. It hangs at chest height and is larger than a person, so the
   floor cut it off in a straight line, which in a still looks like a fault. A card cannot be bent out of the way, but it can say how deep each of its dots lies: a dot below the floor takes the depth of the place where the look
   through it meets the floor, a centimetre above. So the lower part lies on the floor, and whoever stands there still stands before it. One drawing test, on both renderers.
+- 2026-12-30 R52: **Reading before it is needed (0.4.27).** Pictures of a fight cannot show that it stutters. A clock in the game did: the first time a blow was used the game stood still for 75 to 300 milliseconds, because its 3D
+  thing and the painted skins came off the disk in the middle of it; every later time 2 to 4. Godot can load in a thread, and whoever asks for the file while it is still being read simply joins; so `FetchAhead` only has to remember
+  what it asked for, keep it, and let go of it at the end, also when the game closes in the middle. The game asks for two folders on its title screen, and the first blow takes 1.4 to 12 milliseconds. The test for it found that the default
+  content folder had never worked for imported files: `res://` lost a stroke when it was joined to a path, and nobody had used the default.

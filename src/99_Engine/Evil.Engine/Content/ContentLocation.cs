@@ -4,6 +4,8 @@ namespace Evil.Engine.Hosting;
 
 internal sealed record ContentLocation(string Path, string Full)
 {
+    private const string RootMark = "://";
+
     public bool IsImported => Full.StartsWith("res://", StringComparison.Ordinal) && ResourceLoader.Exists(Full);
 
     public string Name => System.IO.Path.GetFileNameWithoutExtension(Path);
@@ -21,11 +23,11 @@ internal sealed record ContentLocation(string Path, string Full)
             return new ContentLocation(path, path);
         }
 
-        string full = IsGodotPath(root) ? $"{root.TrimEnd('/')}/{path}" : System.IO.Path.Combine(root, path);
+        string full = IsGodotPath(root) ? Joined(root, path) : System.IO.Path.Combine(root, path);
         return new ContentLocation(path, full);
     }
 
-    public ContentLocation Inside(string file) => new ContentLocation($"{Path.TrimEnd('/')}/{file}", $"{Full.TrimEnd('/')}/{file}");
+    public ContentLocation Inside(string file) => new ContentLocation(Joined(Path, file), Joined(Full, file));
 
     public void RequireFile()
     {
@@ -35,9 +37,15 @@ internal sealed record ContentLocation(string Path, string Full)
         }
     }
 
+    public FileNotFoundException NothingToFetch() =>
+        new FileNotFoundException($"Content.FetchAhead: '{Path}' is neither a file nor a folder of files that Godot has imported (looked at {Full}).", Full);
+
     public InvalidDataException Unreadable(string what) =>
         new InvalidDataException($"Content: '{Path}' could not be loaded as {what}.");
 
     public InvalidDataException Unreadable(string what, Error error) =>
         new InvalidDataException($"Content: '{Path}' could not be read as {what} ({error}).");
+
+    private static string Joined(string folder, string file) =>
+        folder.EndsWith(RootMark, StringComparison.Ordinal) ? folder + file : $"{folder.TrimEnd('/')}/{file}";
 }

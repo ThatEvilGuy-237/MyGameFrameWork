@@ -8,6 +8,15 @@ aliases: [Release notes, What changed, 0.4.25, 0.4.24, 0.4.23, 0.4.22, 0.4.21, 0
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
 
+## 0.4.27 (December 2026)
+
+A game built for 0.4.26 builds unchanged.
+
+**New**: `Game.Content.FetchAhead(path)` and `IsFetched(path)`: files, or a whole folder, read in the background before they are needed, so the first blow, room or person does not make the game stand still
+([[Content]], "Fetching ahead").
+
+**Repaired**: with the default content folder (`res://`, a game that never calls `Content(...)`) every path came out as `res:/...` with one stroke too few, and imported files were not found.
+
 ## 0.4.26 (December 2026)
 
 A game built for 0.4.25 builds unchanged and looks the same.

@@ -13,6 +13,7 @@ public sealed class ContentLibrary
     private readonly FontLoader _fonts = new FontLoader();
     private readonly SoundLoader _sounds = new SoundLoader();
     private readonly CharacterLoader _characters;
+    private readonly FetchedAhead _ahead = new FetchedAhead();
 
     internal ContentLibrary(string root)
     {
@@ -32,6 +33,10 @@ public sealed class ContentLibrary
 
     public CharacterModel Character(string path) => _characters.Load(Locate(path));
 
+    public void FetchAhead(string path) => _ahead.Ask(Locate(path));
+
+    public bool IsFetched(string path) => _ahead.Has(Locate(path));
+
     internal CharacterLighting Characters => _characters.Lighting;
 
     internal void Close()
@@ -41,6 +46,7 @@ public sealed class ContentLibrary
         _textures.Close();
         _fonts.Close();
         _models.Close();
+        _ahead.Close();
     }
 
     private ContentLocation Locate(string path) => ContentLocation.Resolve(Root, path);

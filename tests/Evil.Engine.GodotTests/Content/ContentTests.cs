@@ -110,6 +110,30 @@ internal static class ContentTests
     }
 
     [Test]
+    public static void WhatIsFetchedAheadIsThereALittleLater()
+    {
+        ContentLibrary content = new ContentLibrary("res://");
+        Check.True(!content.IsFetched("main.tscn"), "nobody asked for it yet");
+        content.FetchAhead("main.tscn");
+        content.FetchAhead("main.tscn");
+        Check.True(IsThereWithin(content, "main.tscn", 5f), "asked for twice, there once");
+        content.FetchAhead("res://");
+        Check.True(IsThereWithin(content, "res://", 5f), "a whole folder");
+        void FetchNothing() => content.FetchAhead("no-such-folder");
+        Check.Throws<FileNotFoundException>(FetchNothing, "'no-such-folder'");
+        content.Close();
+    }
+
+    [Test]
+    public static void ALibraryCanCloseWhileItIsStillFetching()
+    {
+        ContentLibrary content = new ContentLibrary("res://");
+        content.FetchAhead("main.tscn");
+        content.Close();
+        Check.True(!content.IsFetched("main.tscn"), "closed and empty");
+    }
+
+    [Test]
     public static void TheBuilderChecksTheContentFolder()
     {
         Check.Throws<InvalidOperationException>(
@@ -118,6 +142,22 @@ internal static class ContentTests
         string folder = TempFolder();
         Check.Equal(folder, GameBuilder.Create("test", 320, 240).Content(folder).Start(new EmptyScene()).Build().Options.ContentRoot, "a real folder");
         Check.Equal("res://", GameBuilder.Create("test", 320, 240).Start(new EmptyScene()).Build().Options.ContentRoot, "the game project by default");
+    }
+
+    private static bool IsThereWithin(ContentLibrary content, string path, float seconds)
+    {
+        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        while (!content.IsFetched(path))
+        {
+            if (clock.Elapsed.TotalSeconds > seconds)
+            {
+                return false;
+            }
+
+            Thread.Sleep(2);
+        }
+
+        return true;
     }
 
     private static string PartNames(Model model)

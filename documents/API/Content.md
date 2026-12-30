@@ -43,6 +43,28 @@ it looked: `Content: 'models/nope.glb' was not found (looked at /games/x/models/
 > first, and the `*.import` files next to each asset are committed. On the PC, opening the project in the
 > editor does the same.
 
+## Fetching ahead
+
+The first call for a file reads it from disk while the game stands still: a model with its pictures took 75 to 300
+milliseconds on a slow machine, which shows as a stutter in the middle of a blow. Ask for it earlier and it is read in the
+background (since 0.4.27):
+
+```csharp
+protected override void Enter()
+{
+    Game.Content.FetchAhead("pieces");
+    Game.Content.FetchAhead("ui/map.png");
+}
+```
+
+| Call | What |
+|---|---|
+| `FetchAhead(path)` | a file, or every file straight inside a folder, is read in the background and kept for as long as the game runs. Asking again costs nothing. `Model`, `Texture`, `Font` and `Sound` are called as before; whoever asks before it is there waits for the rest of it |
+| `IsFetched(path)` | whether all of it is there |
+
+Only what Godot has imported can be fetched ahead; a file read straight from disk is read when it is asked for. A path that
+is neither a file nor a folder with files is refused.
+
 ## Pictures for the overlay
 
 Import pictures that the overlay shows smaller than they were made with mipmaps, so they stay clean: in the
