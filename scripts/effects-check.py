@@ -2,7 +2,7 @@
 import subprocess
 import sys
 
-NAMES = ["none", "Rage", "Dimension", "Stun", "Heal", "Broken", "Demon", "none again"]
+NAMES = ["none", "Rage", "Dimension", "Stun", "Heal", "Broken", "Demon", "Ward", "none again"]
 LEAST = 0.02
 
 

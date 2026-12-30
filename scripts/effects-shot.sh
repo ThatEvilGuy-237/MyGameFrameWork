@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: effects-shot.sh <sheet.png> [--card]   the six effects of a character on two people of a real package, one picture each, and a check of them (--card: Forward+ on the graphics card, for the picture in the docs)
+# usage: effects-shot.sh <sheet.png> [--card]   the seven effects of a character on two people of a real package, one picture each, and a check of them (--card: Forward+ on the graphics card, for the picture in the docs)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$1"
@@ -19,5 +19,5 @@ if grep -qE "leaked at exit|were leaked|still in use at exit|ERROR" "$log" || ! 
   exit 1
 fi
 python3 -I scripts/effects-check.py "$frames/shot"
-montage "$frames/shot-1.png" "$frames/shot-2.png" "$frames/shot-3.png" "$frames/shot-4.png" "$frames/shot-5.png" "$frames/shot-6.png" -tile 3x2 -geometry 640x360+2+2 -background "#101010" "$out"
+montage "$frames/shot-1.png" "$frames/shot-2.png" "$frames/shot-3.png" "$frames/shot-4.png" "$frames/shot-5.png" "$frames/shot-6.png" "$frames/shot-7.png" -tile 4x2 -geometry 640x360+2+2 -background "#101010" "$out"
 echo "saved $out"

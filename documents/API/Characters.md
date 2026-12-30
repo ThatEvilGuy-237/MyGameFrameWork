@@ -205,13 +205,14 @@ character, whatever they wear and however they stand.
 | `BodyEffect.Heal` | two strands of light wind up round the body, a circle on the floor, crosses that rise, a band of light that passes over |
 | `BodyEffect.Broken` | the body cracks like porcelain over something that glows, and pieces of it come loose |
 | `BodyEffect.Demon` | the character's own shadow stands up behind it, horned, with claws over its shoulders and eyes that look at you |
+| `BodyEffect.Ward` (since 0.4.23) | a bell of golden panes round the character, a circle drawn on the floor, a little gold on the edges of the body. Its strength is how far it has closed: at a third it stands to the hips, at two thirds to the chest, at 1 it is shut over the head |
 
 | Member | What |
 |---|---|
 | `Effects[effect]` | how strong it is, from 0 (not there) to 1 (all of it). Setting it puts the effect on, changes it or takes it off, at once: a game that wants it to grow sets it a little higher every frame. Anything that is not a number from 0 to 1 is refused with the effect's name |
 | `Effects.Shown` | the effects that are on, in the order they came |
 | `Effects.Clear()` | takes every effect off |
-| `BodyEffect.All` | the six in the order of the table, for a list to choose from; `Name` is what to show |
+| `BodyEffect.All` | the seven in the order of the table, for a list to choose from; `Name` is what to show |
 
 - **Several at once** lie over each other: rage, a demon and the other side colour the body, a stun lies over those, cracks
   over a stun, and light over everything.

@@ -594,3 +594,9 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   goes to another render layer, and the lamp then lets go of something that is no longer there ([[Decisions]] 120). A drawing test brought it out in
   eight seconds on software Vulkan (two messages and exit 139), and not at all on Compatibility, where the check had always looked: the
   drawing tests now run on both. 104 pure, 220 Godot and 10 drawing tests, twice.
+- 2026-12-30 R49: **A ward (0.4.23).** The game's looks each mean one rule, and being protected had none. The seventh effect is a bell of golden panes as in an old lantern, on a mesh of its own (64 by 40), with
+  two families of lines that cross into diamonds, a glint that wanders from pane to pane, and an open edge where it has not closed yet. The first picture was three times too bright: at full strength the brim was
+  a white bar and the face lay behind a net; now the panes that face the camera keep a third of their light.
+  Two faults showed only on the card, in the game's rooms. Black blobs with a white glow: `1 - abs(dot(normal, view))` can come out a hair below zero, `pow` of that is no number, and
+  one such pixel is spread by the glow over a hundred. The dot is held at 1 now. And a film in the air above the open bell: a material that only adds light still gets the fog's
+  light added, also where it draws nothing; every such shader of the seven effects has `fog_disabled` now.

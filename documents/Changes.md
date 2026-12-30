@@ -1,12 +1,22 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.22, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.23, 0.4.22, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.23 (December 2026)
+
+A game built for 0.4.22 builds unchanged. Its effects look the same in a room without fog and cleaner in one with fog.
+
+**New**: `BodyEffect.Ward`, a seventh effect over any character: a bell of golden panes that closes with its strength. It is last in `BodyEffect.All`, so a list made from
+that has one more line.
+
+**Repaired**: in a scene with fog, the parts of an effect that only add light (rings, helixes, halos, motes, what lies on the ground) got the fog's light added over their whole
+mesh, so an empty part of a ring or a bell was a thin film in the air. They take no fog now.
 
 ## 0.4.22 (December 2026)
 

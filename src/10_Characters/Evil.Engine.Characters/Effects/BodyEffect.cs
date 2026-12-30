@@ -18,7 +18,9 @@ public abstract class BodyEffect
 
     public static BodyEffect Demon { get; } = new DemonEffect();
 
-    public static IReadOnlyList<BodyEffect> All { get; } = [Rage, Dimension, Stun, Heal, Broken, Demon];
+    public static BodyEffect Ward { get; } = new WardEffect();
+
+    public static IReadOnlyList<BodyEffect> All { get; } = [Rage, Dimension, Stun, Heal, Broken, Demon, Ward];
 
     public abstract string Name { get; }
 

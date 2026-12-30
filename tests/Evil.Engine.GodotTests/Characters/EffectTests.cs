@@ -5,9 +5,9 @@ internal static class EffectTests
     private const string Strength = "force";
 
     [Test]
-    public static void TheSixEffectsComeInOrder()
+    public static void TheEffectsComeInOrder()
     {
-        Check.Equal("Rage|Dimension|Stun|Heal|Broken|Demon", string.Join('|', BodyEffect.All), "names, in the order a list shows them");
+        Check.Equal("Rage|Dimension|Stun|Heal|Broken|Demon|Ward", string.Join('|', BodyEffect.All), "names, in the order a list shows them");
         Check.True(BodyEffect.All[0] == BodyEffect.Rage, "Rage first");
         Check.Equal("Broken", BodyEffect.Broken.Name, "a name of its own");
     }
