@@ -18,6 +18,7 @@ It is a `WorldObject`, so it moves, turns and looks at things like any other obj
 | `Focus` | a `Focus(distance, depth, softness)`: sharp at that distance and `depth` metres before and behind it, softer from there on as in a real lens; `softness` (0 to 1) is how soft the far end gets. `null` (everything sharp) to start with. Set it every frame to pull the focus. Forward+ and Mobile; the Compatibility renderer leaves everything sharp (since 0.4.19) |
 | `Near`, `Far` | the closest and furthest distance that gets drawn, 0.05 and 4000 to start with |
 | `Frame(bounds, pitch = 50, yaw = 0)` | moves and turns the camera so the whole box is in view, looking down at `pitch` degrees from `yaw`; a board frames itself with `Camera.Frame(grid.Bounds)` |
+| `PoseToFrame(bounds, pitch = 50, yaw = 0)` | the `Pose` that `Frame` would take, without moving the camera: to try several directions and take the one from which nobody stands in front of somebody else (since 0.4.21) |
 | `ScreenToRay(screenPoint)` | the `Ray3` that goes from the camera through a pixel (see [[Mathematics]]) |
 | `PointOnGround(screenPoint, height = 0)` | where that ray hits a flat floor; `null` if it never does |
 | `WorldToScreen(point)` | which pixel a world point lands on |

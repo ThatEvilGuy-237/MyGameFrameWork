@@ -18,13 +18,14 @@ looks the same.
 | What | Where |
 |---|---|
 | `CharacterModel.Effects`: six effects over any character, each by strength from 0 to 1 (`BodyEffect.Rage`, `Dimension`, `Stun`, `Heal`, `Broken`, `Demon`), alone or together, gone without a trace at 0 | [[Characters]], "Effects" |
+| `Camera.PoseToFrame(bounds, pitch, yaw)`: where `Frame` would put the camera, without moving it | [[Cameras]] |
 
 **Changed behaviour**: none on the screen. Every drawn mesh of a character now carries where its corners are at rest (12 bytes a
 corner, about 0.8 MB for a dressed hero, shared by all characters of one package).
 
 **Checks**: seven Godot tests (the six in order, on every part and off again without a node, a material or a glow left behind,
 a strength outside 0 to 1 refused, on through new clothing and another shading, two at once and one of them taken off, the rest
-places of a whole and of a cut mesh), and a scene in `check.sh` that draws two people under each effect on the Compatibility
+places of a whole and of a cut mesh), `PoseToFrame` against `Frame` for 300 boxes, and a scene in `check.sh` that draws two people under each effect on the Compatibility
 renderer: every effect changes at least 2 % of the picture and after `Clear` not one pixel differs from the picture before.
 
 ## 0.4.20 (December 2026)

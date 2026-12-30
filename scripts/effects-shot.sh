@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$1"
-content="${EVIL_SHADING_CONTENT:-/mnt/hdd/projects/turn-based-game/game/content}"
+content="${EVIL_EFFECTS_CONTENT:-/mnt/hdd/projects/turn-based-game/game/content}"
 frames="$(mktemp -d)"
 log="$(mktemp)"
 trap 'rm -rf "$frames" "$log"' EXIT

@@ -92,7 +92,7 @@ convert "$shots/overlay-art.png" -depth 8 ppm:- | python3 -I scripts/edge-check.
 convert "$shots/overlay-art.png" -depth 8 ppm:- | python3 -I scripts/text-fade-check.py
 echo "saved $shots/overlay-art.png"
 
-shading_content="${EVIL_SHADING_CONTENT:-/mnt/hdd/projects/turn-based-game/game/content}"
+shading_content="${EVIL_SHADING_CONTENT:-/mnt/hdd/projects/MyGameFrameWork-data/plain-people}"
 if [ -f "$shading_content/characters/postman/character.json" ]; then
   echo "== character shading on a real package (OrbitDemo --shading), Flat, Two tones, Two tones and outline"
   shading_sheet="$(mktemp --suffix .png)"
@@ -102,13 +102,14 @@ else
   echo "== character shading: skipped, no package at $shading_content/characters/postman (set EVIL_SHADING_CONTENT)"
 fi
 
-if [ -f "$shading_content/characters/postman/character.json" ] && [ -f "$shading_content/characters/strongman/character.json" ]; then
+effects_content="${EVIL_EFFECTS_CONTENT:-/mnt/hdd/projects/turn-based-game/game/content}"
+if [ -f "$effects_content/characters/postman/character.json" ] && [ -f "$effects_content/characters/strongman/character.json" ]; then
   echo "== effects over two people (OrbitDemo --effects), and nothing left of them after Clear"
   effects_sheet="$(mktemp --suffix .png)"
   bash scripts/effects-shot.sh "$effects_sheet" | grep -E "^(ok|FAIL)"
   rm -f "$effects_sheet"
 else
-  echo "== effects: skipped, no packages at $shading_content/characters (set EVIL_SHADING_CONTENT)"
+  echo "== effects: skipped, no packages at $effects_content/characters (set EVIL_EFFECTS_CONTENT)"
 fi
 
 walk_package="${EVIL_WALK_PACKAGE:-/mnt/hdd/projects/turn-based-game-data/packages/postman}"

@@ -585,3 +585,7 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   the demon's face in two on the processor's Vulkan, so squares are multiplied; a name the game already had (`CharacterEffect`)
   made the engine's type `BodyEffect`. Looked at on seven bodies from a floating dust sheet to a cape, from behind, lying down, two
   effects at once, at low strengths, and on both renderers. 104 pure, 220 Godot and 9 drawing tests.
+  Before it was packed the first fights were looked at on the card: a light stun already ran with sparks and hid the other side under it, so sparks
+  and ghosts now start at a third and a light one is stars only. And the fight's own camera hid an enemy behind a hero in half of
+  its shots: `Camera.PoseToFrame` says where `Frame` would stand, so a game can try places first. The shading check had been
+  reading the game's Postman, who is painted since 29 December and has no two tones left to count: it reads the unpainted people now.

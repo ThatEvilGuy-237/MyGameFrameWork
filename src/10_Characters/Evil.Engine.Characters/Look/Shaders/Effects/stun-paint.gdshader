@@ -20,7 +20,7 @@ void fragment() {
 	vec2 parts = eye_parts(UV);
 	tone = mix(tone, vec3(0.62, 0.74, 0.95) * 1.1, parts.x * grip * 0.92);
 	float beat = floor(TIME * 13.0) / 13.0;
-	float on = smoothstep(0.05, 0.45, force);
+	float on = smoothstep(0.36, 0.62, force);
 	float lit = arc(rest * 1.55, beat, 0.012 + 0.010 * force) * on * step(0.30, dice2(vec2(beat * 13.0, 3.0)) + 0.35 * force);
 	float halo = arc(rest * 1.55, beat, 0.100) * on;
 	tone += vec3(0.05, 0.20, 0.90) * halo * 0.30 * grip;

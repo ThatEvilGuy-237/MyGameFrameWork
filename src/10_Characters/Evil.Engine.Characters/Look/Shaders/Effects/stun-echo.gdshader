@@ -24,5 +24,5 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = tone;
-	ALPHA = cover * smoothstep(0.04, 0.4, force);
+	ALPHA = cover * smoothstep(0.30, 0.56, force);
 }

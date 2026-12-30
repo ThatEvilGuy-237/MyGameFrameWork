@@ -122,11 +122,17 @@ public class Camera : WorldObject
         return !Lens.IsPositionBehind(point) && Lens.IsPositionInFrustum(point);
     }
 
+    public Pose PoseToFrame(Bounds3 bounds, float pitchDegrees = 50f, float yawDegrees = 0f)
+    {
+        RequireInWorld(nameof(PoseToFrame));
+        return Orbit.PoseFor(bounds.Center, yawDegrees, pitchDegrees, DistanceToFit(RadiusOf(bounds)));
+    }
+
     public void Frame(Bounds3 bounds, float pitchDegrees = 50f, float yawDegrees = 0f)
     {
         RequireInWorld(nameof(Frame));
-        float radius = MathF.Max(bounds.Size.Length() / 2f, 0.01f) * BreathingRoom;
-        Pose eye = Orbit.PoseFor(bounds.Center, yawDegrees, pitchDegrees, DistanceToFit(radius));
+        float radius = RadiusOf(bounds);
+        Pose eye = PoseToFrame(bounds, pitchDegrees, yawDegrees);
         Position = Parent is null ? eye.Position : Parent.ToLocal(eye.Position);
         LookAt(bounds.Center);
         Far = MathF.Max(Far, Vector3.Distance(eye.Position, bounds.Center) + radius * 2f);
@@ -179,6 +185,8 @@ public class Camera : WorldObject
         Lens.Size = height;
         Lens.FrustumOffset = new Godot.Vector2(shift * height, 0f);
     }
+
+    private static float RadiusOf(Bounds3 bounds) => MathF.Max(bounds.Size.Length() / 2f, 0.01f) * BreathingRoom;
 
     private float DistanceToFit(float radius)
     {

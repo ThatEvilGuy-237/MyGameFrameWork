@@ -25,7 +25,12 @@ internal sealed class FramedBoundsAreFullyInView : Property<FramingProbe>
         Camera camera = _stage!.AddCamera(new Vector3(0f, 0f, 10f));
         camera.FieldOfView = sample.FieldOfView;
         camera.Projection = sample.Orthographic ? CameraProjection.Orthographic : CameraProjection.Perspective;
+        Vector3 before = camera.WorldPosition;
+        Pose promised = camera.PoseToFrame(sample.Bounds, sample.Pitch, sample.Yaw);
+        Check.Near(before, camera.WorldPosition, "asking moves nothing");
         camera.Frame(sample.Bounds, sample.Pitch, sample.Yaw);
+        Check.Near(promised.Position, camera.WorldPosition, "it stands where PoseToFrame said", 0.001f);
+        Check.Near(promised.Forward, camera.Forward, "and looks that way", 0.001f);
         Check.True(camera.CanSee(sample.Bounds.Center), "the middle is in view");
         foreach (Vector3 corner in Corners(sample.Bounds))
         {

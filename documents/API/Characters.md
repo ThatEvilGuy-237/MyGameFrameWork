@@ -201,7 +201,7 @@ character, whatever they wear and however they stand.
 |---|---|
 | `BodyEffect.Rage` | the body in black, red and white-hot, drawn flames that climb off it, sparks, a scorched floor |
 | `BodyEffect.Dimension` | a hole into a starry nowhere opens behind and under the character, who becomes a window into it |
-| `BodyEffect.Stun` | the colour drains away, sparks crawl over the body, two ghosts of it sway to the sides, stars circle the head |
+| `BodyEffect.Stun` | stars circle the head and the colour begins to drain; from a third on sparks crawl over the body and two ghosts of it sway to the sides |
 | `BodyEffect.Heal` | two strands of light wind up round the body, a circle on the floor, crosses that rise, a band of light that passes over |
 | `BodyEffect.Broken` | the body cracks like porcelain over something that glows, and pieces of it come loose |
 | `BodyEffect.Demon` | the character's own shadow stands up behind it, horned, with claws over its shoulders and eyes that look at you |

@@ -16,7 +16,7 @@ void vertex() {
 void fragment() {
 	float beat = floor(TIME * 13.0) / 13.0;
 	vec3 q = rest * 1.35 + 11.0;
-	float on = smoothstep(0.10, 0.50, force) * step(0.35, dice2(vec2(beat * 13.0, 7.0)) + 0.35 * force);
+	float on = smoothstep(0.36, 0.64, force) * step(0.35, dice2(vec2(beat * 13.0, 7.0)) + 0.35 * force);
 	float lit = arc(q, beat, 0.010) * on;
 	float halo = arc(q, beat, 0.060) * on;
 	ALBEDO = vec3(0.90, 0.95, 0.85) * 0.80 * lit + vec3(0.04, 0.16, 0.80) * halo * 0.07;

@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$1"
 renderer="${2:-}"
-content="${EVIL_SHADING_CONTENT:-/mnt/hdd/projects/turn-based-game/game/content}"
+content="${EVIL_SHADING_CONTENT:-/mnt/hdd/projects/MyGameFrameWork-data/plain-people}"
 package="$content/characters/postman"
 frames="$(mktemp -d)"
 log="$(mktemp)"
