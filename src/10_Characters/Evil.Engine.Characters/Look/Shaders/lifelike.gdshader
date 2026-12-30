@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
-#ifdef TAKES_NO_SHADOW
+#ifdef FACE
 render_mode shadows_disabled;
 #endif
 
@@ -11,6 +11,8 @@ const vec3 EDGE_WARMTH = vec3(1.0, 0.86, 0.68);
 const float EDGE_OWN_COLOUR = 0.86;
 const float EDGE_BEGINS = 0.64;
 const float EDGE_FULL = 0.86;
+const float FACE_EDGE_BEGINS = 0.78;
+const float FACE_EDGE_FULL = 0.96;
 const float EDGE_STRENGTH = 0.20;
 const float EDGE_IN_THE_DARK = 0.16;
 const float OWN_LIGHT = 0.13;
@@ -74,8 +76,13 @@ void fragment() {
 	ROUGHNESS = 0.7;
 	SPECULAR = 0.35;
 #ifdef LIGHT_EDGE
+	float away = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+#ifdef FACE
+	rim = smoothstep(FACE_EDGE_BEGINS, FACE_EDGE_FULL, away);
+#else
 	float bends = length(fwidth(NORMAL)) / max(length(fwidth(VERTEX)), 0.00001);
-	rim = smoothstep(EDGE_BEGINS, EDGE_FULL, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * smoothstep(FLAT_BELOW, ROUND_ABOVE, bends);
+	rim = smoothstep(EDGE_BEGINS, EDGE_FULL, away) * smoothstep(FLAT_BELOW, ROUND_ABOVE, bends);
+#endif
 	EMISSION = ALBEDO * OWN_LIGHT + mix(EDGE_WARMTH, ALBEDO, EDGE_OWN_COLOUR) * rim * EDGE_IN_THE_DARK * surroundings.rgb;
 #endif
 }

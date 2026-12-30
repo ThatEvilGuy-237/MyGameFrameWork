@@ -606,3 +606,6 @@ The second loop is done: R13 to R24 all ticked. Left: R12 (the owner's PC, waits
   them were a folding ruler). The first ribbon was laid by the game and ended half a metre behind the sword: the clip moves the hand after the game's `Update`. Now a ribbon is tied to the hand and laid just
   before the picture is drawn. And because the camera goes to a face before every blow, the faces were seen at a size they never had: a hat's shadow lay across a cheek in small stairs. A face takes no thrown shadow
   any more; the package says which part is a face. The tests also found that a shape with a wrong size left a node behind, because it was checked after the node was made; the values are checked first now.
+  **And 0.4.25 an hour later:** with the thrown shadows gone there was still a light stripe with stairs on the postman's cheek. It was our own lighter edge: it is drawn where a surface bends, the bend is the change of the normal from
+  pixel to pixel, and inside a triangle that change is one number, so the stripe followed the mesh. A face takes its edge from the angle alone now. A third stain, brown and hard, was not the engine's at all: the game's paint had the shade of
+  his scarf on his jaw.

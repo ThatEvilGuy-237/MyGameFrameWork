@@ -1,12 +1,19 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.24, 0.4.23, 0.4.22, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.25, 0.4.24, 0.4.23, 0.4.22, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.25 (December 2026)
+
+A repair. A game built for 0.4.24 builds unchanged; only a part with `"takes_shadow": false` looks different.
+
+**Repaired**: the lighter edge of `LifelikeAndOutline` broke along the triangles of a face seen from close by, a light stripe with small stairs down a cheek. It asks how much a surface bends, and inside one triangle that is
+one number. A part that takes no shadow (a face) now gets its edge from the angle it is seen at alone, thin and smooth.
 
 ## 0.4.24 (December 2026)
 

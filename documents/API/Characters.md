@@ -273,6 +273,7 @@ project, from the Blender files of the saved models.
 > Since 0.4.24 a part can also say `"takes_shadow": false`: under `Lifelike` and `LifelikeAndOutline` no shadow falls on it. The faces say so. A lamp's shadow map has steps
 > of about a centimetre, and the edge of a hat or a scarf cut a face in two with a row of small stairs as soon as the camera came near. A face keeps its light and its dark side
 > and the shadow that is painted under the hair; as in drawn anime, nothing else is thrown on it. A part that does not say it takes shadows as before.
+> Since 0.4.25 such a part also has a lighter edge of its own under `LifelikeAndOutline`: thin, at the outline only, and smooth (the edge of the other parts follows how much they bend, which on a cheek broke along the triangles).
 
 ### Real matters
 

@@ -6,16 +6,16 @@ internal sealed class LookShaders : IDisposable
 {
     private const string LifelikeFile = "lifelike.gdshader";
     private const string Edge = "LIGHT_EDGE";
-    private const string NoShadow = "TAKES_NO_SHADOW";
+    private const string Face = "FACE";
 
     public LookShaders()
     {
         Flat = ShaderFile.Load("flat.gdshader");
         TwoTones = ShaderFile.Load("two-tones.gdshader");
         Lifelike = ShaderFile.Load(LifelikeFile);
-        LifelikeFace = ShaderFile.Load(LifelikeFile, NoShadow);
+        LifelikeFace = ShaderFile.Load(LifelikeFile, Face);
         LifelikeWithEdge = ShaderFile.Load(LifelikeFile, Edge);
-        LifelikeFaceWithEdge = ShaderFile.Load(LifelikeFile, Edge, NoShadow);
+        LifelikeFaceWithEdge = ShaderFile.Load(LifelikeFile, Edge, Face);
         Line = ShaderFile.Load("line.gdshader");
     }
 
