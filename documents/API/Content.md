@@ -62,7 +62,9 @@ protected override void Enter()
 | `FetchAhead(path)` | a file, or every file straight inside a folder, is read in the background and kept for as long as the game runs. Asking again costs nothing. `Model`, `Texture`, `Font` and `Sound` are called as before; whoever asks before it is there waits for the rest of it |
 | `IsFetched(path)` | whether all of it is there |
 
-Only what Godot has imported can be fetched ahead; a file read straight from disk is read when it is asked for. A path that
+Only what Godot has imported can be fetched ahead; a file read straight from disk is read when it is asked for. Without a
+screen (`--headless`) nothing is read in the background, because Godot's stand-in renderer cannot take meshes from two
+threads: `FetchAhead` does nothing there, `IsFetched` says yes, and files are read when they are asked for (since 0.4.28). A path that
 is neither a file nor a folder with files is refused.
 
 ## Pictures for the overlay

@@ -4,6 +4,7 @@ namespace Evil.Engine.Audio;
 
 internal sealed class MusicTrack
 {
+    private readonly AudioStream _stream;
     private float _from;
     private float _to;
     private float _elapsed;
@@ -13,8 +14,9 @@ internal sealed class MusicTrack
 
     public MusicTrack(Sound sound, string bus, float level)
     {
+        _stream = LoopedStream.CopyOf(sound.Native);
         Player = new AudioStreamPlayer();
-        Player.Stream = sound.Native;
+        Player.Stream = _stream;
         Player.Bus = bus;
         Player.Finished += PlayAgain;
         Level = level;
@@ -72,6 +74,8 @@ internal sealed class MusicTrack
             Player.Stop();
             Player.QueueFree();
         }
+
+        _stream.Dispose();
     }
 
     private void PlayAgain() => Player.Play();

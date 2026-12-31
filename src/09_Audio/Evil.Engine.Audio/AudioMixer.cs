@@ -6,10 +6,15 @@ namespace Evil.Engine.Audio;
 public sealed class AudioMixer
 {
     private const float Silent = 0.0001f;
+    private const float LoudestDecibels = -0.5f;
+    private const float LimiterLetsGoSeconds = 0.12f;
 
     private readonly Node _root;
-    private readonly List<MusicTrack> _tracks = [];
+    private readonly LoopLane _music;
+    private readonly LoopLane _ambience;
+    private readonly MasterEffect _limiter;
     private AudioEffectRecord? _recorder;
+    private MasterEffect? _recording;
 
     internal AudioMixer(Node root)
     {
@@ -18,9 +23,18 @@ public sealed class AudioMixer
         {
             EnsureBus(group);
         }
+
+        _music = new LoopLane(root, AudioGroup.Music);
+        _ambience = new LoopLane(root, AudioGroup.Ambience);
+        AudioEffectHardLimiter limiter = new AudioEffectHardLimiter();
+        limiter.CeilingDb = LoudestDecibels;
+        limiter.Release = LimiterLetsGoSeconds;
+        _limiter = new MasterEffect(limiter);
     }
 
-    public Sound? Music { get; private set; }
+    public Sound? Music => _music.Now;
+
+    public Sound? Ambience => _ambience.Now;
 
     public bool IsRecording => _recorder is not null && _recorder.IsRecordingActive();
 
@@ -30,7 +44,9 @@ public sealed class AudioMixer
         set => SetBusVolume(0, value);
     }
 
-    internal IReadOnlyList<MusicTrack> Tracks => _tracks;
+    internal IReadOnlyList<MusicTrack> Tracks => _music.Tracks;
+
+    internal IReadOnlyList<MusicTrack> AmbienceTracks => _ambience.Tracks;
 
     public float GetVolume(AudioGroup group) => Linear(BusIndex(group));
 
@@ -74,43 +90,20 @@ public sealed class AudioMixer
         return new SoundPlayback(player, sound, group);
     }
 
-    public void PlayMusic(Sound sound, float fadeSeconds = 1f)
-    {
-        ArgumentNullException.ThrowIfNull(sound);
-        if (ReferenceEquals(Music, sound))
-        {
-            return;
-        }
+    public void PlayMusic(Sound sound, float fadeSeconds = 1f) => _music.Play(sound, 1f, fadeSeconds);
 
-        foreach (MusicTrack old in _tracks)
-        {
-            old.FadeTo(0f, fadeSeconds, stopAtEnd: true);
-        }
+    public void StopMusic(float fadeSeconds = 1f) => _music.Stop(fadeSeconds);
 
-        MusicTrack track = new MusicTrack(sound, BusName(AudioGroup.Music), fadeSeconds > 0f ? 0f : 1f);
-        _root.AddChild(track.Player);
-        track.FadeTo(1f, fadeSeconds, stopAtEnd: false);
-        track.Player.Play();
-        _tracks.Add(track);
-        Music = sound;
-    }
+    public void PlayAmbience(Sound sound, float fadeSeconds = 1f, float volume = 1f) => _ambience.Play(sound, volume, fadeSeconds);
 
-    public void StopMusic(float fadeSeconds = 1f)
-    {
-        foreach (MusicTrack track in _tracks)
-        {
-            track.FadeTo(0f, fadeSeconds, stopAtEnd: true);
-        }
-
-        Music = null;
-    }
+    public void StopAmbience(float fadeSeconds = 1f) => _ambience.Stop(fadeSeconds);
 
     public void StartRecording()
     {
         if (_recorder is null)
         {
             _recorder = new AudioEffectRecord();
-            AudioServer.AddBusEffect(0, _recorder);
+            _recording = new MasterEffect(_recorder);
         }
 
         _recorder.SetRecordingActive(true);
@@ -147,13 +140,8 @@ public sealed class AudioMixer
 
     public void StopAll()
     {
-        foreach (MusicTrack track in _tracks)
-        {
-            track.Release();
-        }
-
-        _tracks.Clear();
-        Music = null;
+        _music.Clear();
+        _ambience.Clear();
         foreach (Node child in _root.GetChildren())
         {
             if (child is AudioStreamPlayer player)
@@ -167,34 +155,17 @@ public sealed class AudioMixer
     internal void Close()
     {
         StopAll();
-        if (_recorder is null)
-        {
-            return;
-        }
-
-        _recorder.SetRecordingActive(false);
-        for (int i = AudioServer.GetBusEffectCount(0) - 1; i >= 0; i--)
-        {
-            if (ReferenceEquals(AudioServer.GetBusEffect(0, i), _recorder))
-            {
-                AudioServer.RemoveBusEffect(0, i);
-            }
-        }
-
-        _recorder.Dispose();
+        _limiter.Remove();
+        _recorder?.SetRecordingActive(false);
+        _recording?.Remove();
         _recorder = null;
+        _recording = null;
     }
 
     internal void Update(float seconds)
     {
-        for (int i = _tracks.Count - 1; i >= 0; i--)
-        {
-            _tracks[i].Advance(seconds);
-            if (_tracks[i].IsGone)
-            {
-                _tracks.RemoveAt(i);
-            }
-        }
+        _music.Update(seconds);
+        _ambience.Update(seconds);
     }
 
     internal static float Decibels(float volume) => Mathf.LinearToDb(Math.Max(volume, Silent));

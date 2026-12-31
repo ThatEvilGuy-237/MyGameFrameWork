@@ -110,6 +110,17 @@ internal static class ContentTests
     }
 
     [Test]
+    public static void WithoutAScreenNothingIsReadInTheBackground()
+    {
+        ContentLibrary content = new ContentLibrary("res://");
+        content.FetchAhead("main.tscn");
+        Check.True(content.IsFetched("main.tscn"), "nobody has to wait for it");
+        Check.True(!Godot.ResourceLoader.HasCached("res://main.tscn") || Godot.ResourceLoader.LoadThreadedGetStatus("res://main.tscn") == Godot.ResourceLoader.ThreadLoadStatus.InvalidResource, "and no thread was started: Godot's stand-in renderer cannot take meshes from two threads");
+        content.Close();
+    }
+
+    [Test]
+    [Draws]
     public static void WhatIsFetchedAheadIsThereALittleLater()
     {
         ContentLibrary content = new ContentLibrary("res://");
@@ -125,6 +136,7 @@ internal static class ContentTests
     }
 
     [Test]
+    [Draws]
     public static void ALibraryCanCloseWhileItIsStillFetching()
     {
         ContentLibrary content = new ContentLibrary("res://");

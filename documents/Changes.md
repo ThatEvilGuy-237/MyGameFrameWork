@@ -1,12 +1,24 @@
 ---
 tags: [release, changes]
-aliases: [Release notes, What changed, 0.4.25, 0.4.24, 0.4.23, 0.4.22, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
+aliases: [Release notes, What changed, 0.4.28, 0.4.27, 0.4.26, 0.4.25, 0.4.24, 0.4.23, 0.4.22, 0.4.21, 0.4.20, 0.4.19, 0.4.18, 0.4.17, 0.4.16, 0.4.15, 0.4.14, 0.4.13, 0.4.12, 0.4.11, 0.4.10, 0.4.9, 0.4.8, 0.4.7, 0.4.6, 0.4.5, 0.4.4, 0.4.3, 0.4.2, 0.4.1, 0.4.0, 0.3.0]
 ---
 
 # Changes
 
 What a game author needs to know between versions. The why behind each change is in [[Decisions]], the rounds that
 made them in [[LOOP]].
+
+## 0.4.28 (December 2026)
+
+A game built for 0.4.27 builds unchanged. Its loudest moments sound a little softer, because they are whole now.
+
+**New**: `Game.Audio.PlayAmbience(sound, fadeSeconds, volume)`, `StopAmbience` and `Ambience`: the sound of a place, looping beside the music ([[Audio]]).
+
+**Repaired**
+
+- Music had a short silence at every turn of its loop. It goes round without a gap now.
+- Many loud sounds at the same moment were cut off flat at full scale, which crackles. A limiter on the master keeps everything half a decibel under it ([[Audio]], "Loud moments").
+- Without a screen (`--headless`) `FetchAhead` no longer reads in the background: Godot's stand-in renderer cannot take meshes from two threads and filled the log with errors ([[Content]], "Fetching ahead").
 
 ## 0.4.27 (December 2026)
 

@@ -25,10 +25,14 @@ Game.Audio.PlayAt(hop, pawn);
 | `PlayAt(sound, worldObject, group, volume)` | plays from an object in the 3D world and follows it as it moves; louder when the camera is close |
 | `PlayMusic(sound, fadeSeconds = 1)` | loops on the Music group; a new track crossfades with the old one; asking for the playing track changes nothing |
 | `StopMusic(fadeSeconds = 1)` | fades the music out |
+| `PlayAmbience(sound, fadeSeconds = 1, volume = 1)`, `StopAmbience(fadeSeconds = 1)` | the sound of a place, looping on the Ambience group beside the music: wind in a street, a clock in a hall. Works like `PlayMusic` (since 0.4.28) |
 | `StopAll()` | silence now: music and one-shots |
 
 `Play` and `PlayAt` return a `SoundPlayback`: `IsPlaying`, `Stop()`. A sound attached to an object that is destroyed
 stops with it.
+
+Music and ambience go round without a gap: the seam lies exactly at the end of the file. A loop that is meant to be heard as one therefore has to end where it begins (since 0.4.28; before, there
+was a short silence at every seam).
 
 ## Volume groups
 
@@ -39,6 +43,12 @@ Three groups, each its own Godot audio bus into the master: `AudioGroup.Music`, 
 | `SetVolume(group, 0..1)`, `GetVolume(group)` | loudness of a group (a settings screen) |
 | `Mute(group, true)`, `IsMuted(group)` | silence a group, for example the music |
 | `MasterVolume` | everything at once |
+
+### Loud moments
+
+Sounds add up. A sword, breaking stone and a falling body at the same moment are louder than a loudspeaker can go, and what is over that is cut off flat: a crackle, just in the best hits. So the
+master has a limiter (since 0.4.28): it sees a peak coming, turns everything down for as long as it lasts, never over -0.5 decibels, and lets go again within 0.12 seconds. There is nothing to switch
+on. `MasterVolume` comes after it, so keep that at 1 or lower.
 
 ## Recording what is heard
 

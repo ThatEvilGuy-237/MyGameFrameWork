@@ -5,6 +5,7 @@ namespace Evil.Engine.Hosting;
 internal sealed class FetchedAhead
 {
     private const string Folder = "/";
+    private const string NoScreen = "headless";
 
     private readonly Dictionary<string, Resource?> _asked = new Dictionary<string, Resource?>(StringComparer.Ordinal);
     private readonly HashSet<string> _here = new HashSet<string>(StringComparer.Ordinal);
@@ -15,6 +16,13 @@ internal sealed class FetchedAhead
         {
             if (_asked.ContainsKey(file))
             {
+                continue;
+            }
+
+            if (DisplayServer.GetName() == NoScreen)
+            {
+                _asked[file] = null;
+                _here.Add(file);
                 continue;
             }
 
